@@ -2,10 +2,14 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="404" description="Esta página no existe">
-	<div class="mt-8 flex flex-col items-center justify-center">
-		<h1 class="text-5xl font-extrabold">Página no encontrada</h1>
-		<p class="mt-4 leading-7">La página que buscas no existe</p>
-		<a class="my-8" href="/" rel="noreferrer">Volver</a>
+<BaseLayout title="Página no encontrada" description="Esta página no existe">
+	<div class="flex flex-col items-center justify-center py-16 text-center">
+		<p class="text-xs text-[var(--text-tertiary)] tracking-wider uppercase mb-3">Error 404</p>
+		<h1 class="text-3xl md:text-4xl font-bold tracking-tight">Página no encontrada</h1>
+		<p class="mt-4 text-[var(--text-secondary)]">La página que buscas no existe o se ha movido.</p>
+		<div class="mt-8 flex flex-wrap items-center justify-center gap-6">
+			<a href="/" class="no-underline inline-flex items-center rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white dark:bg-white dark:text-black">Ir al inicio</a>
+			<a href="/posts/" class="no-underline text-sm text-[var(--text-secondary)] hover:text-brand">Leer el blog</a>
+		</div>
 	</div>
 </BaseLayout>

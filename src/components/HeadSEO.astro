@@ -4,67 +4,94 @@ interface Props {
     description?: string | undefined;
     author?: string | undefined;
     ogImage?: URL | undefined;
+    type?: "website" | "article" | undefined;
+    publishedTime?: Date | undefined;
+    noindex?: boolean | undefined;
+    tags?: string[] | undefined;
 }
 
-// const canonicalURL = new URL(Astro.url.pathname, Astro.site)
-const canonicalURL = new URL(Astro.request.url, Astro.site);
+const { title, description, author, ogImage, type = "website", publishedTime, noindex, tags = [] } = Astro.props;
 
-function formatCanonicalURL(url: string | URL) {
-    const path = url.toString();
-    const hasQueryParams = path.includes("?");
-    // If there are query params, make sure the URL has no trailing slash
-    if (hasQueryParams) {
-        path.replace(/\/?$/, "");
-    }
-    // otherwise, canonical URL always has a trailing slash
-    return path.replace(/\/?$/, hasQueryParams ? "" : "/");
+const siteName = "Jordi Rivero";
+const fullTitle = !title ? siteName : title.includes(siteName) ? title : `${title} | ${siteName}`;
+const fullDescription =
+    description ?? "Jordi Rivero, CTO en Leadtech. Liderazgo técnico, IA aplicada, arquitectura e inversión en startups.";
+
+// Canonical paths always end in a slash, unless they point to a file
+const { pathname } = Astro.url;
+const hasExtension = /\.[a-z0-9]+$/i.test(pathname);
+const canonicalURL = new URL(hasExtension || pathname.endsWith("/") ? pathname : `${pathname}/`, Astro.site);
+const image = new URL(ogImage ?? "/og-image.png", Astro.site);
+
+const personId = "https://jrivero.net/#person";
+const graph: Record<string, unknown>[] = [
+    { "@type": "WebSite", "@id": "https://jrivero.net/#website", name: siteName, url: "https://jrivero.net/" },
+    {
+        "@type": "Person",
+        "@id": personId,
+        name: siteName,
+        url: "https://jrivero.net/",
+        jobTitle: "CTO",
+        worksFor: { "@type": "Organization", name: "Leadtech", url: "https://leadtech.com" },
+        sameAs: ["https://x.com/jrivero"],
+        image: "https://jrivero.net/jordi-rivero.webp",
+    },
+];
+if (type === "article") {
+    graph.push({
+        "@type": "BlogPosting",
+        headline: title,
+        description: fullDescription,
+        datePublished: publishedTime?.toISOString(),
+        author: { "@id": personId },
+        url: canonicalURL.href,
+        inLanguage: "es-ES",
+        keywords: tags.join(", "),
+    });
 }
-
-if (Astro.props.ogImage === undefined) {
-    Astro.props.ogImage = new URL("og-image.png", canonicalURL);
-}
-
-const { title, description, author, ogImage } = Astro.props;
 ---
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="canonical" href={formatCanonicalURL(canonicalURL)} />
-<title>{title}</title>
-<meta name="title" content={title} />
-<meta name="description" content={description} />
+<link rel="canonical" href={canonicalURL.href} />
+<title>{fullTitle}</title>
+<meta name="title" content={fullTitle} />
+<meta name="description" content={fullDescription} />
 <meta name="author" content={author} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+<link rel="alternate" type="application/rss+xml" title="Jordi Rivero" href="/rss.xml" />
 
-<meta property="og:type" content="website" />
-<meta property="og:url" content={formatCanonicalURL(canonicalURL)} />
-<meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
-<meta property="og:image" content={ogImage} />
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonicalURL.href} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={fullDescription} />
+<meta property="og:image" content={image.href} />
+<meta property="og:locale" content="es_ES" />
+<meta property="og:site_name" content={siteName} />
+{
+    type === "article" && publishedTime && (
+        <meta property="article:published_time" content={publishedTime.toISOString()} />
+    )
+}
+{type === "article" && <meta property="article:author" content="https://jrivero.net/" />}
+{type === "article" && tags.map((tag) => <meta property="article:tag" content={tag} />)}
 
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={formatCanonicalURL(canonicalURL)} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={ogImage} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@jrivero" />
+<meta name="twitter:creator" content="@jrivero" />
+<meta name="twitter:url" content={canonicalURL.href} />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={fullDescription} />
+<meta name="twitter:image" content={image.href} />
 
-<link
-    rel="shortcut icon"
-    type="image/svg+xml"
-    href={`${Astro.site}favicon.svg`}
-/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5" />
 <meta name="msapplication-TileColor" content="#000000" />
-<meta name="theme-color" content="#000000" />
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "Jordi Rivero",
-  "url": "https://jrivero.net/"
-}
-</script>
+<script type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}></script>

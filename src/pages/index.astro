@@ -1,7 +1,5 @@
 ---
-import HeadSEO from "@/components/HeadSEO.astro";
-import "@/styles/global.css";
-import "@fontsource-variable/inter";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import { createReader } from "@keystatic/core/reader";
 import keystaticConfig from "../../keystatic.config";
 
@@ -11,63 +9,30 @@ import CtaBlock from "@/components/home/CtaBlock.astro";
 import InvestmentBlock from "@/components/home/InvestmentBlock.astro";
 import FeatureGridBlock from "@/components/home/FeatureGridBlock.astro";
 import FinalCtaBlock from "@/components/home/FinalCtaBlock.astro";
+import LatestPosts from "@/components/home/LatestPosts.astro";
 
 const reader = createReader(process.cwd(), keystaticConfig);
 const home = await reader.singletons.home.read();
 
-const pageTitle = home?.seoTitle ?? "Jordi Rivero - AI CTO & Inversor";
-const metaDescription =
-  home?.seoDescription ??
-  "AI CTO en LeadTech. Inversor y Estratega Técnico con background en sistemas de alto rendimiento, Telco y Social Media.";
-
 const blocks = home?.blocks ?? [];
 ---
 
-<html lang="es" class="scroll-smooth">
-  <head>
-    <HeadSEO title={pageTitle} description={metaDescription} author="Jordi Rivero" />
-  </head>
-
-  <body>
-    <div class="relative min-h-screen">
-      {blocks.map((block) => {
-        switch (block.discriminant) {
-          case "hero":
-            return <HeroBlock {...block.value} />;
-          case "mission":
-            return <MissionBlock {...block.value} />;
-          case "cta":
-            return <CtaBlock {...block.value} />;
-          case "investment":
-            return <InvestmentBlock {...block.value} />;
-          case "featureGrid":
-            return <FeatureGridBlock items={block.value.items} />;
-          case "finalCta":
-            return <FinalCtaBlock {...block.value} />;
-        }
-      })}
-
-      <footer class="py-8 flex flex-col md:flex-row justify-between items-center gap-4 max-w-7xl mx-auto px-6">
-        <div class="text-xs text-[var(--text-tertiary)] tracking-wide">
-          <span>© Jordi Rivero</span>
-        </div>
-        <div class="flex gap-6">
-          <a
-            href="https://x.com/jrivero"
-            class="text-xs text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors duration-200"
-            >Twitter</a
-          >
-          <a
-            href="https://leadtech.com?utm_source=jrivero&utm_medium=link&utm_id=cto"
-            class="text-xs text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors duration-200"
-            >Leadtech</a
-          >
-          <script
-            defer
-            src="https://eu.umami.is/script.js"
-            data-website-id="033be64a-5f35-4177-8255-50707ce7f7d3"></script>
-        </div>
-      </footer>
-    </div>
-  </body>
-</html>
+<BaseLayout
+  title={home?.seoTitle}
+  description={home?.seoDescription}
+  fullWidth
+>
+  {
+    blocks.map((block) => (
+      <>
+        {block.discriminant === "finalCta" && <LatestPosts />}
+        {block.discriminant === "hero" && <HeroBlock {...block.value} />}
+        {block.discriminant === "mission" && <MissionBlock {...block.value} />}
+        {block.discriminant === "cta" && <CtaBlock {...block.value} />}
+        {block.discriminant === "investment" && <InvestmentBlock {...block.value} />}
+        {block.discriminant === "featureGrid" && <FeatureGridBlock items={block.value.items} />}
+        {block.discriminant === "finalCta" && <FinalCtaBlock {...block.value} />}
+      </>
+    ))
+  }
+</BaseLayout>

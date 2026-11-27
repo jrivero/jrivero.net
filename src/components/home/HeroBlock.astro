@@ -21,14 +21,15 @@ const heroImages = import.meta.glob<{ default: ImageMetadata }>(
 );
 const imageEntry = heroImages[image];
 const imageSrc = imageEntry?.default;
+const imageClass = "w-56 sm:w-64 lg:w-72 rounded-2xl object-cover";
 ---
 
-<section class="relative overflow-hidden">
-  <div class="max-w-7xl mx-auto px-6 py-16 lg:py-24">
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-12 lg:gap-24">
-      <div class="flex-1 max-w-2xl">
+<section class="py-16 lg:py-24">
+  <div class="max-w-5xl mx-auto px-5 sm:px-6">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-12 lg:gap-16">
+      <div class="flex-1">
         <p class="text-xs text-[var(--text-tertiary)] tracking-wider uppercase mb-6">{identityLabel}</p>
-        <h1 class="text-gradient bg-gradient-to-r from-zinc-800 via-zinc-700 to-zinc-600 dark:from-white dark:via-zinc-200 dark:to-zinc-400 text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-bold tracking-tight leading-[0.9]">
+        <h1 class="text-gradient bg-gradient-to-r from-zinc-800 via-zinc-700 to-zinc-600 dark:from-white dark:via-zinc-200 dark:to-zinc-400 text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.02]">
           {nameParts.map((part, i) => (
             <>{part}{i < nameParts.length - 1 && <br />}</>
           ))}
@@ -45,16 +46,16 @@ const imageSrc = imageEntry?.default;
         </div>
       </div>
       <div class="flex-shrink-0">
-        <div class="relative group">
-          <div class="absolute inset-0 rounded-2xl ring-1 ring-inset ring-[var(--border-subtle)] z-10 pointer-events-none"></div>
+        <div class="relative rounded-2xl ring-1 ring-inset ring-[var(--border-subtle)] overflow-hidden">
           {imageSrc ? (
             <Image
               width={280}
               height={373}
               format="webp"
               quality={90}
-              loading="lazy"
-              class="w-56 sm:w-64 lg:w-72 rounded-2xl object-cover brightness-90 dark:brightness-90 transition-all duration-300 group-hover:brightness-100 group-hover:scale-[1.02]"
+              loading="eager"
+              fetchpriority="high"
+              class={imageClass}
               src={imageSrc}
               alt={imageAlt}
             />
@@ -62,17 +63,16 @@ const imageSrc = imageEntry?.default;
             <img
               width="280"
               height="373"
-              loading="lazy"
-              class="w-56 sm:w-64 lg:w-72 rounded-2xl object-cover brightness-90 dark:brightness-90 transition-all duration-300 group-hover:brightness-100 group-hover:scale-[1.02]"
+              loading="eager"
+              fetchpriority="high"
+              class={imageClass}
               src={image}
               alt={imageAlt}
             />
           )}
-          <div class="absolute inset-0 rounded-2xl bg-gradient-to-t from-black/60 via-transparent to-transparent z-10 pointer-events-none"></div>
-          <div class="absolute -inset-1 rounded-2xl bg-gradient-to-br from-brand/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10 blur-xl"></div>
         </div>
       </div>
     </div>
   </div>
-  <div class="section-divider"></div>
+  <div class="section-divider mt-16 lg:mt-24"></div>
 </section>

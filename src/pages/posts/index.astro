@@ -1,62 +1,62 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { formatDate, getPublishedPosts, readingTime } from "@/lib/posts";
 
-// Drafts stay reachable by URL ([...slug].astro builds them) but are hidden here.
-const allPosts = await getCollection("posts", ({ data }) => !data.draft);
+const posts = await getPublishedPosts();
+
+// Already sorted newest first, so the Map keeps years in descending order.
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = post.data.pubDate.getFullYear();
+  byYear.set(year, [...(byYear.get(year) ?? []), post]);
+}
 ---
 
 <BaseLayout
-  title="Technical Archive"
-  description="Deep dives técnicos y tesis de inversión."
+  title="Blog"
+  description="Artículos de Jordi Rivero sobre liderazgo técnico, IA aplicada, arquitectura de software e inversión en startups."
 >
-  <div class="mb-16">
-    <p class="text-xs text-[var(--text-tertiary)] tracking-wider uppercase mb-3">Archive</p>
-    <h1 class="text-4xl md:text-6xl font-bold tracking-tight">Blog</h1>
-    <p class="text-[var(--text-tertiary)] mt-3 max-w-xl">
-      Exploration of technology, strategy and capital flow.
-    </p>
-  </div>
+  <header class="mb-12 max-w-3xl">
+    <p class="text-xs text-[var(--text-tertiary)] tracking-wider uppercase mb-3">Blog</p>
+    <h1 class="text-3xl md:text-4xl font-bold tracking-tight">Ideas sobre tecnología, liderazgo e IA</h1>
+    <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
+      <p class="text-[var(--text-secondary)]">
+        Artículos sobre lo que aprendo liderando tecnología, construyendo con IA e invirtiendo en startups.
+      </p>
+      <a href="/rss.xml" class="no-underline text-sm text-[var(--text-tertiary)] hover:text-brand">RSS</a>
+    </div>
+  </header>
 
   {
-    allPosts.length === 0 && (
-      <div class="text-center py-12">
-        <h2 class="text-2xl font-bold">No posts found</h2>
-        <p class="text-[var(--text-tertiary)] mt-4">Check back later for new content.</p>
-      </div>
+    posts.length === 0 && (
+      <p class="text-[var(--text-tertiary)]">Todavía no hay artículos publicados.</p>
     )
   }
 
-  <div class="grid grid-cols-1 gap-4">
+  <div class="max-w-3xl">
     {
-      allPosts
-        .sort(
-          (a, b) =>
-            new Date(b.data.pubDate).getTime() -
-            new Date(a.data.pubDate).getTime(),
-        )
-        .map((post) => (
-          <a
-            href={`/posts/${post.id}/`}
-            class="glow-card flex flex-col md:flex-row md:items-center justify-between no-underline hover:-translate-y-0.5"
-          >
-            <div class="flex flex-col">
-              <p class="text-xs text-[var(--text-tertiary)] tracking-wider uppercase mb-1">{post.id}</p>
-              <h2 class="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-                {post.data.title}
-              </h2>
-            </div>
-            <div class="mt-4 md:mt-0 text-right">
-              <span class="text-xs text-[var(--text-tertiary)]">
-                {new Date(post.data.pubDate).toLocaleDateString("es-ES", {
-                  year: "numeric",
-                  month: "2-digit",
-                  day: "2-digit",
-                })}
-              </span>
-            </div>
-          </a>
-        ))
+      [...byYear].map(([year, items]) => (
+        <section class="mb-12">
+          <h2 class="text-sm font-semibold text-[var(--text-tertiary)] tracking-wider mb-2">{year}</h2>
+          <ul class="divide-y divide-[var(--divider)]">
+            {items.map((post) => (
+              <li>
+                <a href={`/posts/${post.id}/`} class="group block py-5 no-underline">
+                  <h3 class="text-lg font-semibold tracking-tight text-[var(--text-primary)] group-hover:text-brand transition-colors">
+                    {post.data.title}
+                  </h3>
+                  {post.data.description && (
+                    <p class="mt-1 text-[var(--text-secondary)] line-clamp-2">{post.data.description}</p>
+                  )}
+                  <p class="mt-2 text-sm text-[var(--text-tertiary)]">
+                    {formatDate(post.data.pubDate)} · {readingTime(post.body)} min
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
     }
   </div>
 </BaseLayout>

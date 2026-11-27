@@ -1,59 +1,49 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-const allPosts = await getCollection("calistenia");
 
-const frontmatter = {
-	title: "Calistenia",
-	description: "La calistenia es mi ritual para mantenerme en forma",
-	author: "Jordi Rivero",
-};
+const entries = (await getCollection("calistenia")).sort((a, b) =>
+	a.data.title.localeCompare(b.data.title, "es"),
+);
 ---
 
 <BaseLayout
-	title={frontmatter.title}
-	description={frontmatter.description}
-	author={frontmatter.author}
+	title="Calistenia"
+	description="La calistenia es mi ritual para mantenerme en forma"
+	author="Jordi Rivero"
 >
-	<div class="mb-12">
-		<span class="data-label">Vertical / Discipline</span>
-		<h1 class="text-6xl font-black italic uppercase">Calistenia</h1>
-		<p
-			class="text-zinc-500 dark:text-zinc-400 uppercase text-sm font-mono mt-2 tracking-tighter"
-		>
-			Ritual de entrenamiento / Optimización biológica mediante peso
-			corporal.
+	<header class="mb-12 max-w-3xl">
+		<p class="text-xs text-[var(--text-tertiary)] tracking-wider uppercase mb-3">Calistenia</p>
+		<h1 class="text-3xl md:text-4xl font-bold tracking-tight">Calistenia</h1>
+		<p class="mt-4 text-[var(--text-secondary)]">
+			Mi ritual para mantenerme en forma con el peso corporal: priorizo la técnica y la progresión gradual.
 		</p>
-	</div>
+	</header>
 
-	<div class="grid grid-cols-1 border-t border-zinc-200 dark:border-zinc-800 mb-12">
+	{
+		entries.length === 0 && (
+			<p class="text-[var(--text-tertiary)]">Todavía no hay entradas.</p>
+		)
+	}
+
+	<ul class="max-w-3xl divide-y divide-[var(--divider)]">
 		{
-			allPosts.map((post) => (
-				<a
-					href={`/calistenia/${post.id}/`}
-					class="group flex flex-col md:flex-row md:items-center justify-between p-6 border-b border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-950 transition-colors duration-75"
-				>
-					<div class="flex flex-col">
-						<span class="data-label">Module / Program</span>
-						<h2 class="text-2xl font-black tracking-tighter transition-none uppercase">
-							{post.data.title}
+			entries.map((entry) => (
+				<li>
+					<a href={`/calistenia/${entry.id}/`} class="group block py-5 no-underline">
+						<h2 class="text-lg font-semibold tracking-tight text-[var(--text-primary)] group-hover:text-brand transition-colors">
+							{entry.data.title}
 						</h2>
-					</div>
-					<div class="mt-4 md:mt-0">
-						<span class="border border-zinc-300 dark:border-zinc-700 px-3 py-1 font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
-							READY_FOR_EXECUTION
-						</span>
-					</div>
-				</a>
+						{entry.data.description && (
+							<p class="mt-1 text-[var(--text-secondary)] line-clamp-2">{entry.data.description}</p>
+						)}
+					</a>
+				</li>
 			))
 		}
-	</div>
+	</ul>
 
-	<div class="p-8 bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-		<p class="text-zinc-500 dark:text-zinc-400 font-mono text-xs leading-relaxed max-w-2xl">
-			[LOG_ENTRY] La calistenia es versátil y adaptable. Priorizar técnica
-			y progresión gradual. Evitar desequilibrios musculares mediante
-			entrenamiento sistémico.
-		</p>
-	</div>
+	<p class="mt-12 max-w-3xl text-sm text-[var(--text-tertiary)]">
+		Es un entrenamiento versátil y adaptable. Evito los desequilibrios musculares con un trabajo global del cuerpo.
+	</p>
 </BaseLayout>

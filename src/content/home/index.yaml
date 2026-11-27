@@ -1,87 +1,76 @@
-seoTitle: Jordi Rivero - AI CTO & Inversor
+seoTitle: Jordi Rivero · CTO, IA aplicada e inversión
 seoDescription: >-
-  AI CTO en LeadTech. Inversor y Estratega Técnico con background en sistemas de
-  alto rendimiento, Telco y Social Media.
+  CTO en Leadtech. 30 años de experiencia en ingeniería y negocio, IA aplicada,
+  producto, SEO e inversión en startups tecnológicas.
 blocks:
   - discriminant: hero
     value:
-      identityLabel: Identity / Global Technical Strategy
+      identityLabel: CTO · Estrategia técnica e IA aplicada
       name: Jordi|Rivero
-      roleLabel: Current Role
-      role: CTO @ Leadtech
-      focusLabel: Focus
-      focus: AI Systems / VC / Product Design
+      roleLabel: Rol actual
+      role: CTO en Leadtech
+      focusLabel: Foco
+      focus: IA aplicada · Producto · Inversión
       image: /src/assets/home/blocks/0/value/image.png
       imageAlt: Jordi Rivero
   - discriminant: mission
     value:
-      heading: Manifesto
+      heading: Sobre mí
       manifesto: >-
-        [HISTORIAL] +30 AÑOS EN LAS TRINCHERAS DE LA INGENIERÍA Y LA VISIÓN DE
-        NEGOCIO. PERFIL 100% AUTODIDACTA, EXPERTO EN TELECOM LEGACY. HOY, MI
-        MISIÓN ES ORQUESTAR LA IA COMO MOTOR ESTRATÉGICO: NO COMO HYPE, SINO
-        COMO ALIADA RESPONSABLE PARA TRANSFORMAR PROCESOS OBSOLETOS EN VENTAJAS
-        EXPONENCIALES. FUSIONO AI/ML INTEGRATION, PROMPT ENGINEERING Y DATA
-        SCIENCE CON MI BASE OPERATIVA PARA ESCALAR INFRAESTRUCTURAS CRÍTICAS,
-        OPTIMIZAR SEO/PRODUCTO Y GARANTIZAR ÉTICA EN LA IA. LA RESPONSABILIDAD
-        ES HUMANA: COCREO CON IA PARA INNOVAR, PERO SIEMPRE CON CRITERIO,
-        TRANSPARENCIA Y ALINEACIÓN CON OBJETIVOS DE NEGOCIO SOSTENIBLES. EN MI
-        LABORATORIO S26, EXPERIMENTO CON MODELOS AVANZADOS PARA REDEFINIR EL
-        FUTURO: DE LEGACY A INTELIGENTE, DE AUTOMATISMO A COLABORACIÓN
-        HUMANO-IA. SI BUSCAS UN SOCIO QUE INVIERTA CAPITAL Y EXPERTISE EN
-        PROYECTOS IA-DRIVEN, HABLEMOS – PORQUE LA DISRUPCIÓN NO ES UNA AMENAZA,
-        SINO UNA OPORTUNIDAD QUE DOMINO.
+        Más de 30 años de experiencia entre ingeniería y negocio, con un perfil
+        autodidacta y una base sólida en telecom y sistemas legacy. Hoy uso la
+        IA como motor estratégico para transformar procesos, con criterio,
+        transparencia y alineación con el negocio.
       paragraphs:
-        - CTO Especialista en IA Aplicada y Estrategia Técnica.
-        - 30 años en las trincheras del código fusionando ingeniería y negocio.
+        - CTO especializado en IA aplicada y estrategia técnica.
         - >-
-          Ahora centrado en IA como motor para redefinir procesos obsoletos y
-          ganar ventajas competitivas exponenciales.
+          Combino conocimientos de marketing, SEO y producto para que la
+          tecnología sea un activo, no un gasto.
         - >-
-          Fusiono conocimientos profundos de márketing, SEO y producto para que
-          la tecnología no sea un gasto, sino el activo más valioso de la
-          compañía.
-        - Inversor en tech startups con foco en ML y optimización de procesos.
+          Me centro en la IA como herramienta para redefinir procesos y ganar
+          ventajas competitivas, y experimento con modelos avanzados en mi
+          laboratorio.
+        - Inversor en startups tecnológicas con foco en ML y optimización de procesos.
       quote: >-
         "En un mundo donde el código se vuelve commodity, el valor real reside
         en el pensamiento sistémico y la integración táctica de la IA."
   - discriminant: cta
     value:
-      label: Intelligence Archive
-      title: EL LABORATORIO_S26
-      description: Análisis de infra, IA aplicada y tesis de inversión técnica.
-      buttonText: ACCEDER AL ARCHIVO
-      buttonHref: /posts
+      label: Blog
+      title: Lo que aprendo, por escrito
+      description: Análisis de infraestructura, IA aplicada y tesis de inversión tecnológica.
+      buttonText: Leer el blog
+      buttonHref: /posts/
   - discriminant: investment
     value:
-      label: Investment & Partnership Protocol
-      title: Capital Estratégico
+      label: Inversión
+      title: Capital con experiencia operativa
       body: >-
-        Busco activamente oportunidades donde mi capital pueda ir acompañado de
-        mi <strong>experiencia operativa</strong>. Me involucro personalmente en
-        proyectos con base tecnológica sólida que busquen escalar mediante IA y
-        eficiencia de producto. Si tienes un desafío que requiere más que solo
-        dinero, hablemos.
+        Busco oportunidades en las que mi capital vaya acompañado de mi
+        <strong>experiencia operativa</strong>. Me involucro personalmente en
+        proyectos con base tecnológica sólida que quieran escalar con IA y
+        eficiencia de producto. Si tienes un reto que necesita más que dinero,
+        hablemos.
   - discriminant: featureGrid
     value:
       items:
-        - label: Node 01
-          title: Venture
+        - label: Inversión
+          title: Startups
           description: >-
-            Detección de oportunidades / High potential tech startups / Smart
-            Capital.
-        - label: Node 02
-          title: Applied AI
+            Detección de oportunidades en startups tecnológicas de alto
+            potencial, con capital estratégico.
+        - label: Procesos
+          title: IA aplicada
           description: >-
-            Optimización de procesos clásicos / LLM Lifecycle / Product
-            strategy.
-        - label: Node 03
-          title: Structure
+            Optimización de procesos clásicos, ciclo de vida de los LLM y
+            estrategia de producto.
+        - label: Ingeniería
+          title: Escala
           description: >-
-            Infraestructura crítica / SEO técnico / Escala de equipos de alto
+            Infraestructura crítica, SEO técnico y escalado de equipos de alto
             rendimiento.
   - discriminant: finalCta
     value:
-      title: ¿ESTABLECEMOS CONEXIÓN?
-      buttonText: Conecta vía X/twitter para partnerships AI o Inversiones
+      title: ¿Hablamos?
+      buttonText: Escríbeme en X
       buttonHref: https://x.com/jrivero

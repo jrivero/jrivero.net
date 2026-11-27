@@ -4,30 +4,37 @@ import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
 import "@/styles/global.css";
 
-import "@fontsource-variable/jost";
+import "@fontsource-variable/inter";
 
 interface Props {
 	title?: string | undefined;
 	description?: string | undefined;
 	author?: string | undefined;
 	ogImage?: URL | undefined;
+	type?: "website" | "article" | undefined;
+	publishedTime?: Date | undefined;
+	noindex?: boolean | undefined;
+	tags?: string[] | undefined;
+	fullWidth?: boolean | undefined;
 }
 
-const { title, description, author, ogImage } = Astro.props;
+const props = Astro.props;
 ---
 
 <html lang="es">
 	<head>
-		<HeadSEO
-			title={title}
-			description={description}
-			author={author}
-			ogImage={ogImage}
-		/>
+		<script is:inline>
+			try {
+				const stored = localStorage.getItem("theme");
+				const dark = stored ? stored === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+				document.documentElement.classList.toggle("dark", dark);
+			} catch {}
+		</script>
+		<HeadSEO {...props} />
 	</head>
-	<body>
+	<body class="min-h-screen flex flex-col">
 		<Header />
-		<main class="grow max-w-4xl mx-auto px-6 py-12">
+		<main class={props.fullWidth ? "grow w-full" : "grow w-full max-w-5xl mx-auto px-5 sm:px-6 py-12 md:py-16"}>
 			<slot />
 		</main>
 		<Footer />

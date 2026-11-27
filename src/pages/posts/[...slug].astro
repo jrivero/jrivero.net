@@ -1,5 +1,5 @@
 ---
-import BaseLayoutMarkdown from "@/layouts/BaseLayoutMarkdown.astro";
+import PostLayout from "@/layouts/PostLayout.astro";
 import { getCollection, render } from "astro:content";
 
 export const prerender = true;
@@ -20,8 +20,8 @@ const { Content } = await render(entry);
   entry.data.layout ? (
     <Content />
   ) : (
-    <BaseLayoutMarkdown frontmatter={entry.data}>
+    <PostLayout entry={entry}>
       <Content />
-    </BaseLayoutMarkdown>
+    </PostLayout>
   )
 }

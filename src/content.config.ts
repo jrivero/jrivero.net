@@ -14,6 +14,7 @@ const posts = defineCollection({
 		}, z.date()).default(() => new Date()),
 		author: z.string().default('Jordi Rivero'),
 		description: z.string().optional(),
+		tags: z.array(z.string()).optional(),
 		draft: z.boolean().default(false),
 	}).passthrough(),
 });

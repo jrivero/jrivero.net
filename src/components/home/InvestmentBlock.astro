@@ -9,10 +9,10 @@ const { label, title, body } = Astro.props;
 ---
 
 <section class="py-16 lg:py-24">
-  <div class="max-w-7xl mx-auto px-6">
-    <div class="glow-card max-w-3xl mx-auto">
+  <div class="max-w-5xl mx-auto px-5 sm:px-6">
+    <div class="glow-card max-w-3xl">
       <p class="text-xs text-[var(--text-tertiary)] tracking-wider uppercase mb-3">{label}</p>
-      <h2 class="text-3xl md:text-5xl font-bold tracking-tight mb-6">{title}</h2>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight mb-6">{title}</h2>
       <div class="text-[var(--text-secondary)] leading-relaxed text-base" set:html={body}></div>
     </div>
   </div>

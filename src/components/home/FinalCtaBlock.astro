@@ -9,19 +9,17 @@ const { title, buttonText, buttonHref } = Astro.props;
 const external = buttonHref.startsWith("http");
 ---
 
-<section class="relative overflow-hidden py-24 lg:py-32">
-  <div class="absolute inset-0 bg-gradient-to-br from-indigo-100/60 via-white to-indigo-50/40 dark:from-indigo-950/40 dark:via-black dark:to-indigo-950/20"></div>
-  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-brand/5 rounded-full blur-3xl"></div>
-  <div class="relative max-w-4xl mx-auto px-6 text-center">
-    <h2 class="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight text-zinc-900 dark:text-white mb-10 leading-[0.95]">{title}</h2>
+<section class="py-24 lg:py-32">
+  <div class="max-w-5xl mx-auto px-5 sm:px-6 text-center">
+    <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-10">{title}</h2>
     <a
       href={buttonHref}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
-      class="inline-flex items-center gap-2 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-black font-semibold px-10 py-4 text-base hover:bg-zinc-700 dark:hover:bg-zinc-200 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-brand/20"
+      class="inline-flex items-center gap-2 rounded-full no-underline bg-zinc-900 !text-white hover:bg-zinc-700 dark:bg-white dark:!text-black dark:hover:bg-zinc-200 font-semibold px-6 py-3 text-sm transition-colors duration-200"
     >
       {buttonText}
-      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
     </a>
   </div>
 </section>

@@ -1,0 +1,30 @@
+---
+import { formatDate, getPublishedPosts } from "@/lib/posts";
+
+const posts = (await getPublishedPosts()).slice(0, 3);
+---
+
+<section class="py-16 lg:py-24">
+  <div class="max-w-5xl mx-auto px-5 sm:px-6">
+    <div class="flex items-end justify-between gap-4 mb-10">
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight">Últimos artículos</h2>
+      <a href="/posts/" class="text-sm font-medium text-brand hover:text-brand-accent no-underline whitespace-nowrap">Ver todos los artículos →</a>
+    </div>
+    <ul class="divide-y divide-[var(--border-subtle)]">
+      {
+        posts.map((post) => (
+          <li class="py-6 first:pt-0">
+            <p class="text-xs text-[var(--text-tertiary)] tracking-wider uppercase mb-2">{formatDate(post.data.pubDate)}</p>
+            <h3 class="text-xl font-semibold tracking-tight mb-2">
+              <a href={`/posts/${post.id}/`} class="no-underline text-[var(--text-primary)] hover:text-brand">{post.data.title}</a>
+            </h3>
+            {post.data.description && (
+              <p class="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-2">{post.data.description}</p>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="section-divider mt-16"></div>
+</section>
