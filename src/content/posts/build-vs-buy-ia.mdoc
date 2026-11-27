@@ -1,7 +1,7 @@
 ---
 title: "Build vs Buy para IA: cuándo entrenar un modelo propio"
-description: "Decidir entre construir un modelo propio o comprar una API de IA es la pregunta del millón. Mi framework de decisión basado en 30 años de arquitectura."
-pubDate: 2026-06-16
+description: "Decidir entre construir un modelo propio o comprar una API de IA es la pregunta del millón. Mi framework de decisión, basado en años tomando decisiones de arquitectura."
+pubDate: 2025-12-22
 author: "Jordi Rivero"
 tags:
   - CTO
@@ -12,9 +12,9 @@ tags:
   - Modelos
 ---
 
-# ⚖️ Build vs Buy para IA: Cuándo Entrenar un Modelo Propio
+# Build vs Buy para IA: Cuándo Entrenar un Modelo Propio
 
-Hace unos meses escribí sobre **Build vs Buy** en general —la toma de decisiones de arquitectura clásica— y fue uno de mis posts más compartidos. Porque es un tema que todo CTO enfrenta a diario.
+Hace un año escribí sobre [Build vs Buy](/posts/build-vs-buy) en general —la toma de decisiones de arquitectura clásica— y fue uno de mis posts más compartidos. Porque es un tema que todo CTO enfrenta a diario.
 
 Pero la IA ha añadido una nueva dimensión a esta decisión que merece su propio análisis: **¿construimos un modelo propio o compramos acceso a uno externo?**
 
@@ -22,7 +22,7 @@ He visto fracasar startups enteras por tomar esta decisión mal. Y he visto otra
 
 ---
 
-## 🧠 El Marco de Decisión
+## El Marco de Decisión
 
 La pregunta fundamental sigue siendo la misma que para cualquier decisión de arquitectura: **¿Esto es parte de mi core business?**
 
@@ -96,7 +96,7 @@ Cada paso a la derecha incrementa el control y el moat, pero también el coste y
 
 ---
 
-## 🛠️ Mi Framework de Decisión
+## Mi Framework de Decisión
 
 ```
 Pregunta 1: ¿El modelo es parte de tu core business?
@@ -114,18 +114,18 @@ Pregunta 3: ¿El volumen de inferencia lo justifica?
 
 ---
 
-## 📊 Ejemplos Reales
+## Ejemplos Reales
 
 | Escenario | Decisión | Razón |
 |---|---|---|
 | Chatbot de atención al cliente genérico | API externa | No es core, datos genéricos, volumen bajo |
 | Asistente de diagnóstico médico | Fine-tuning de Mistral | Dominio especializado, datos propietarios, precisión crítica |
-| Motor de recomendación para e-commerce con 50M visits/mes | Modelo propio + RAG | Volumen masivo, latencia crítica, coste de API externalet al |
+| Motor de recomendación para e-commerce con 50M visits/mes | Modelo propio + RAG | Volumen masivo, latencia crítica, coste de API externa inasumible |
 | Traducción automática para contenido legal | Fine-tuning de modelo abierto | Precisión terminológica, privacidad de datos del cliente |
 
 ---
 
-## ⚡ La Estrategia Híbrida (Mi Recomendación)
+## La Estrategia Híbrida (Mi Recomendación)
 
 No tienes que elegir uno. La mejor estrategia hoy es **híbrida**:
 
@@ -141,7 +141,7 @@ Esta estrategia te da velocidad de entrada, diferenciación donde importa y efic
 
 La decisión de construir o comprar en IA es más compleja que en el software tradicional porque el coste marginal no es cero. Cada transacción tiene un coste real que se multiplica con el volumen.
 
-Mi regla de oro después de 30 años: **Compra para aprender, construye para escalar, fine-tunea para diferenciarte**.
+Mi regla de oro: **Compra para aprender, construye para escalar, fine-tunea para diferenciarte**.
 
 No construyas un modelo propio como ejercicio de ego. Hazlo cuando los números te digan que es la decisión correcta.
 

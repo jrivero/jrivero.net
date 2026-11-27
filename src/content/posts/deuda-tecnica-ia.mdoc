@@ -1,7 +1,7 @@
 ---
 title: "La deuda técnica de la IA: modelos, pipelines y prompts que envejecen"
 description: "Así como el código acumula deuda técnica, los sistemas de IA también. Modelos que se quedan obsoletos, pipelines que se rompen, prompts que dejan de funcionar. Cómo gestionarlo."
-pubDate: 2026-06-16
+pubDate: 2026-05-19
 author: "Jordi Rivero"
 tags:
   - CTO
@@ -12,9 +12,9 @@ tags:
   - Mantenimiento
 ---
 
-# 🏚️ La Deuda Técnica de la IA
+# La Deuda Técnica de la IA
 
-Hace unos meses escribí sobre **gestión de deuda técnica en startups**. Fue un artículo que conectó porque todo CTO sabe lo que es despertarse a las 3am por un monolito que no escala.
+Hace más de un año escribí sobre [gestión de deuda técnica en startups](/posts/gestion-deuda-tecnica). Fue un artículo que conectó porque todo CTO sabe lo que es despertarse a las 3am por un monolito que no escala.
 
 Pero hay un tipo de deuda técnica nueva que la mayoría de líderes técnicos no están midiendo: **la deuda técnica de la IA**.
 
@@ -23,15 +23,15 @@ Al igual que la deuda del software, la deuda de IA te permite avanzar más rápi
 2. Son exponenciales (un modelo desactualizado arrastra todo el pipeline)
 3. Nadie los está midiendo (porque es un problema nuevo)
 
-Llevo **30 años pagando deuda técnica** y te aseguro que la deuda de IA es más cara de ignorar.
+He pagado suficiente deuda técnica como para asegurarte que la deuda de IA es más cara de ignorar.
 
 ---
 
-## 🧩 Los 4 Tipos de Deuda Técnica de IA
+## Los 4 Tipos de Deuda Técnica de IA
 
 ### 1. Deuda de Modelo (Model Debt)
 
-El modelo que elegiste hace 6 meses ya no es el mejor. OpenAI, Anthropic, Google y el open source lanzan versiones cada semanas. Tu sistema funciona con GPT-4, pero GPT-5 es 3x más barato y 2x más preciso.
+El modelo que elegiste hace 6 meses ya no es el mejor. OpenAI, Anthropic, Google y el open source lanzan versiones nuevas cada pocas semanas. Tu sistema funciona con GPT-4, pero GPT-5 es 3x más barato y 2x más preciso.
 
 **Síntomas**:
 - Pagas 3x más de lo necesario por inferencia
@@ -83,10 +83,10 @@ Los datos con los que entrenaste tu fine-tuning o construiste tu RAG están desa
 
 ---
 
-## 📊 Cómo Medir la Deuda de IA (Métricas)
+## Cómo Medir la Deuda de IA (Métricas)
 
 ```
-Deuda Total de IA = Coste(Overfitting de modelo) 
+Deuda Total de IA = Coste(modelo desactualizado) 
                   + Coste(ineficiencia de inferencia) 
                   + Coste(prompts no mantenibles) 
                   + Coste(pipelines sin documentar) 
@@ -102,7 +102,7 @@ Deuda Total de IA = Coste(Overfitting de modelo)
 
 ---
 
-## 🛠️ Estrategia para Gestionar la Deuda de IA
+## Estrategia para Gestionar la Deuda de IA
 
 ### La Regla del 20% (Actualizada para IA)
 
@@ -130,7 +130,7 @@ Cada trimestre, ejecuta este protocolo:
 
 La deuda técnica de IA es real, y es más insidiosa que la deuda de código porque se manifiesta como degradación silenciosa de calidad, no como errores evidentes.
 
-Un CTO que no mide la deuda de IA está acumulando un problema que explotará en el peor momento: cuando el equipo intente escalar, cuando un competidor lance una feature similar con mejor calidad, o cuando un inversión haga due diligence técnica.
+Un CTO que no mide la deuda de IA está acumulando un problema que explotará en el peor momento: cuando el equipo intente escalar, cuando un competidor lance una feature similar con mejor calidad, o cuando un inversor haga due diligence técnica.
 
 Gestiona tu deuda de IA con la misma disciplina que gestionas tu deuda de código. El mantenimiento no es opcional. Y la IA envejece más rápido que cualquier stack tecnológico que hayas gestionado antes.
 

@@ -1,7 +1,7 @@
 ---
 title: "Cómo detecto startups de IA que son humo (y en las que invierto)"
 description: "Mi protocolo personal para separar startups de IA reales de las que solo venden humo. Los 7 patrones de alerta y lo que busco en su lugar."
-pubDate: 2026-06-16
+pubDate: 2026-10-16
 author: "Jordi Rivero"
 tags:
   - CTO
@@ -12,9 +12,9 @@ tags:
   - Startups
 ---
 
-# 🔍 Cómo Detecto Startups de IA que son Humo
+# Cómo Detecto Startups de IA que son Humo
 
-Después de **30 años operando tecnología** y los últimos como inversor activo, he desarrollado un radar bastante preciso para detectar startups de IA que son humo.
+Después de toda una carrera operando tecnología, y los últimos años también como inversor, he desarrollado un radar bastante preciso para detectar startups de IA que son humo.
 
 No me impresionan las demos. No me impresionan los founders de Stanford. No me impresiona "usamos IA generativa". Me impresionan los márgenes, la defensibilidad y la ejecución real.
 
@@ -22,7 +22,7 @@ Aquí comparto mi checklist.
 
 ---
 
-## 🚩 Patrón #1: "Nuestro moat es el modelo"
+## Patrón #1: "Nuestro moat es el modelo"
 
 Si tu ventaja competitiva es que tienes acceso a GPT-4 o Claude, no tienes ventaja. Todos tienen acceso.
 
@@ -32,17 +32,17 @@ Si tu ventaja competitiva es que tienes acceso a GPT-4 o Claude, no tienes venta
 
 ---
 
-## 🚩 Patrón #2: Coste de inferencia no calculado
+## Patrón #2: Coste de inferencia no calculado
 
 "Vendemos a $99/mes por usuario y usamos GPT-4".
 
-Hago la cuenta rápida: si cada usuario hace ~100 consultas/día, y cada consulta cuesta ~$0.01 en inferencia, el coste mensual es ~$30/usuario. Márgen del 69%. Parece bien hasta que añades: embeddings, vector DB, re-rankers, y el 15% de consultas que requieren contexto largo.
+Hago la cuenta rápida: si cada usuario hace ~100 consultas/día, y cada consulta cuesta ~$0.01 en inferencia, el coste mensual es ~$30/usuario. Margen de ~70%. Parece bien hasta que añades: embeddings, vector DB, re-rankers, y el 15% de consultas que requieren contexto largo.
 
 **La pregunta que hago**: "¿Cuál es tu coste marginal por transacción y cómo escala con el volumen?"
 
 ---
 
-## 🚩 Patrón #3: Demo impresionante, producción inexistente
+## Patrón #3: Demo impresionante, producción inexistente
 
 He visto demos que parecen magia. Luego pregunto por el pipeline de datos y descubro que tienen a 3 personas etiquetando manualmente los outputs (el famoso "Wizard of Oz" tech). La demo funciona, el negocio no escala.
 
@@ -50,7 +50,7 @@ He visto demos que parecen magia. Luego pregunto por el pipeline de datos y desc
 
 ---
 
-## 🚩 Patrón #4: "Somos una empresa de IA" (y son un wrapper)
+## Patrón #4: "Somos una empresa de IA" (y son un wrapper)
 
 Si tu producto es una interfaz bonita sobre la API de Anthropic, no eres una empresa de IA. Eres una agencia digital con branding moderno.
 
@@ -58,7 +58,7 @@ Si tu producto es una interfaz bonita sobre la API de Anthropic, no eres una emp
 
 ---
 
-## 🚩 Patrón #5: Founder técnico que no sabe de infraestructura
+## Patrón #5: Founder técnico que no sabe de infraestructura
 
 Conozco el perfil: un PhD en ML que ha entrenado modelos de 70B parámetros pero no sabe cuánto cuesta servir una inferencia en producción. La academia y la industria son universos distintos.
 
@@ -66,7 +66,7 @@ Conozco el perfil: un PhD en ML que ha entrenado modelos de 70B parámetros pero
 
 ---
 
-## 🚩 Patrón #6: Equipo sobredimensionado en I+D, subdimensionado en producto
+## Patrón #6: Equipo sobredimensionado en I+D, subdimensionado en producto
 
 Veo startups con 15 researchers y 2 ingenieros de producto. Eso no es una empresa, es un laboratorio con financiación.
 
@@ -74,7 +74,7 @@ Veo startups con 15 researchers y 2 ingenieros de producto. Eso no es una empres
 
 ---
 
-## 🚩 Patrón #7: Sin obsesión por los márgenes
+## Patrón #7: Sin obsesión por los márgenes
 
 En la era SaaS clásica, los márgenes del 80% eran normales. Con IA, el coste de los bienes vendidos (COGS) incluye inferencia, y los márgenes del 40-50% son comunes. Pero algunos founders ni siquiera saben su COGS.
 
@@ -82,7 +82,7 @@ En la era SaaS clásica, los márgenes del 80% eran normales. Con IA, el coste d
 
 ---
 
-## ✅ Lo que Sí Busco en una Startup de IA
+## Lo que Sí Busco en una Startup de IA
 
 Cuando encuentro una startup que cumple, el patrón es siempre el mismo:
 
@@ -96,7 +96,7 @@ Cuando encuentro una startup que cumple, el patrón es siempre el mismo:
 
 ## Conclusión
 
-El mercado de IA está lleno de humo. Pero también hay gemas. Mi ventaja como inversor operativo es que no me dejo impresionar por demos bonitas. Quiero ver el pipeline, los costes, el equipo y la defensibilidad.
+El mercado de IA está lleno de humo. Pero también hay gemas. Mi ventaja como inversor operativo es que no me dejo impresionar por demos bonitas. Quiero ver el pipeline, los costes, el equipo y la defensibilidad (el marco completo de defensibilidad lo desarrollé en [7 barreras defensivas en la era de la IA](/posts/7-moats-ia)).
 
 Si cumples mi checklist, quiero verte. Si no, vuelve al laboratorio y vuelve cuando tengas algo que realmente funcione en producción.
 

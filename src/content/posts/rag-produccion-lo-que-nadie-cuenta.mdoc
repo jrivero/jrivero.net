@@ -1,7 +1,7 @@
 ---
 title: "RAG en producción: lo que nadie te cuenta sobre chunks, embeddings y latencia"
 description: "Guía práctica de RAG para CTOs: problemas reales de chunking, selección de embeddings, latencia en producción y costes de infraestructura que los tutoriales omiten."
-pubDate: 2026-06-16
+pubDate: 2026-01-14
 author: "Jordi Rivero"
 tags:
   - CTO
@@ -12,9 +12,9 @@ tags:
   - Infraestructura
 ---
 
-# 🏗️ RAG en Producción: Lo que Nadie Te Cuenta
+# RAG en Producción: Lo que Nadie Te Cuenta
 
-En mis **30 años construyendo sistemas**, he aprendido que el infierno está en los detalles que los tutoriales nunca muestran. Con RAG (Retrieval-Augmented Generation) pasa exactamente eso.
+Construyendo sistemas he aprendido que el infierno está en los detalles que los tutoriales nunca muestran. Con RAG (Retrieval-Augmented Generation) pasa exactamente eso.
 
 Todos los artículos te enseñan a montar un RAG en 10 minutos con LangChain y ChromaDB. Nadie te cuenta lo que pasa cuando tienes 10 millones de documentos, usuarios en 3 husos horarios y un SLA de 200ms.
 
@@ -22,7 +22,7 @@ Vamos al barro.
 
 ---
 
-## 📦 1. El Problema del Chunking No es Técnico, es Semántico
+## 1. El Problema del Chunking No es Técnico, es Semántico
 
 El 90% de los tutoriales te dicen: "chunks de 512 tokens con overlap de 50". Y funciona... en el tutorial.
 
@@ -30,14 +30,14 @@ En producción real, el chunking óptimo depende de **la estructura de tu docume
 
 - **Documentos técnicos**: Los párrafos son unidades semánticas. Chunkear por párrafo (no por tokens) preserva el contexto.
 - **Código**: Chunkear por función/clase. Ignorar esto es mezclar lógica no relacionada.
-- **Conversaciones/Chunks**: Chunk por turno de diálogo. El contexto conversacional se pierde con splits arbitrarios.
+- **Conversaciones**: Chunk por turno de diálogo. El contexto conversacional se pierde con splits arbitrarios.
 - **PDFs con tablas**: El infierno. Necesitas extracción semántica pre-chunking.
 
 **Mi enfoque**: Uso chunking jerárquico. Primero divido por estructura del documento (secciones, párrafos), luego ajusto por tokens si es necesario. El overlap no es fijo; depende de la densidad semántica de cada sección.
 
 ---
 
-## 🧠 2. Embeddings: La Religión del Modelo Correcto
+## 2. Embeddings: La Religión del Modelo Correcto
 
 No todos los embeddings son iguales. Y no, `text-embedding-ada-002` no es siempre la respuesta.
 
@@ -52,7 +52,7 @@ No todos los embeddings son iguales. Y no, `text-embedding-ada-002` no es siempr
 
 ---
 
-## ⚡ 3. Latencia: Donde los Proyectos Mueren
+## 3. Latencia: Donde los Proyectos Mueren
 
 El RAG añade 3 saltos de latencia que los prototipos no te muestran:
 
@@ -63,19 +63,19 @@ El RAG añade 3 saltos de latencia que los prototipos no te muestran:
 Total: 560ms a 3.3s. Para un chatbot interno puede valer. Para una API pública, es letal.
 
 **Mis trucos en producción**:
-- **Caching semántico**: Antes de embedder, hash semántico de la query. Si es similar a una ya respondida, sirve respuesta cacheada.
+- **Caching semántico**: Antes de generar el embedding, hash semántico de la query. Si es similar a una ya respondida, sirve respuesta cacheada.
 - **Búsqueda híbrida**: BM25 + vectorial. Para queries factoides, BM25 es más rápido y igual de preciso.
 - **Modelos locales para ranking**: Un re-ranker pequeño (5-10ms) que filtra los top-20 resultados antes de mandarlos al LLM grande.
 - **Streaming progresivo**: Muestra resultados parciales mientras el LLM completa la generación.
 
 ---
 
-## 💰 4. El Coste Oculto de los Pipelines RAG
+## 4. El Coste Oculto de los Pipelines RAG
 
 Los tutoriales hablan de precisión. Nadie habla de coste.
 
 ```
-Coste mensual RAG = Coste(embeddings) + Coste(vector DB) + Coste(LLM generación) + Coste(mantención pipeline)
+Coste mensual RAG = Coste(embeddings) + Coste(vector DB) + Coste(LLM generación) + Coste(mantenimiento del pipeline)
 ```
 
 En una implementación con 100k consultas/día y contexto de 4k tokens por consulta:
@@ -90,7 +90,7 @@ En una implementación con 100k consultas/día y contexto de 4k tokens por consu
 
 ---
 
-## 🔧 5. Evaluación: El Talón de Aquiles
+## 5. Evaluación: El Talón de Aquiles
 
 No puedes mejorar lo que no mides. En RAG hay 3 métricas que monitorizo en producción:
 

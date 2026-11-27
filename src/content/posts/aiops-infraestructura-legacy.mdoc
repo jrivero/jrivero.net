@@ -1,7 +1,7 @@
 ---
 title: "AIOps: monitorizando pipelines de IA en infraestructura legacy"
 description: "Mi enfoque para integrar y monitorizar pipelines de IA en sistemas legacy. El CTO con background en Telco e infraestructura crítica comparte su metodología."
-pubDate: 2026-06-16
+pubDate: 2026-07-08
 author: "Jordi Rivero"
 tags:
   - CTO
@@ -13,7 +13,7 @@ tags:
   - Operaciones
 ---
 
-# ⚙️ AIOps: Monitorizando Pipelines de IA en Infraestructura Legacy
+# AIOps: Monitorizando Pipelines de IA en Infraestructura Legacy
 
 Aquí es donde mi perfil se vuelve incómodo para los puristas.
 
@@ -25,7 +25,7 @@ AIOps no es un concepto nuevo —nació para aplicar ML a operaciones de IT—, 
 
 ---
 
-## 🧱 El Problema de Fondo: Dos Mundos, un Solo Sistema
+## El Problema de Fondo: Dos Mundos, un Solo Sistema
 
 Tu empresa tiene:
 - **Sistemas legacy fiables**: CRUD, bases de datos relacionales, APIs REST, colas de mensajes. Son predecibles, lentos, pero sabes cómo funcionan.
@@ -37,7 +37,7 @@ Y cuando el sistema de IA falla, el legacy no entiende por qué.
 
 ---
 
-## 🔭 Las 5 Métricas que Monitorizo en Producción
+## Las 5 Métricas que Monitorizo en Producción
 
 ### 1. Salud de la Inferencia (Inference Health)
 
@@ -90,13 +90,13 @@ La métrica que más me importa como inversor:
 Coste Marginal = Coste total del pipeline de IA / Número de transacciones procesadas
 ```
 
-Idealmente, este ratio **decrece** con el volumen (economías de escala en inferencia, caching, modelos más eficientes). Si el ratio **crece**, tienes un problema de efficiencia que se agravará con el crecimiento.
+Idealmente, este ratio **decrece** con el volumen (economías de escala en inferencia, caching, modelos más eficientes). Si el ratio **crece**, tienes un problema de eficiencia que se agravará con el crecimiento.
 
 **Alerta**: Si el coste marginal sube durante 3 meses consecutivos, intervención urgente.
 
 ---
 
-## 🛠️ Integración con Sistemas Legacy (Mi Approach)
+## Integración con Sistemas Legacy (Mi Approach)
 
 ### Estrategia: Anti-Corruption Layer para IA
 
@@ -112,19 +112,19 @@ Mi patrón:
 La capa anti-corrupción:
 1. **Valida inputs/outputs**: Schema estricto a ambos lados. Si el LLM devuelve algo que no cumple el schema, la capa lo rechaza.
 2. **Cachea resultados**: Para queries repetitivas, la capa cachea respuestas y evita llamadas innecesarias al LLM.
-3. **Degrada gracefulmente**: Si el LLM no responde en X tiempo, la capa devuelve una respuesta por defecto o un error controlado.
+3. **Degrada de forma controlada**: Si el LLM no responde en X tiempo, la capa devuelve una respuesta por defecto o un error controlado.
 4. **Logea todo**: Cada interacción entre el legacy y la IA queda registrada para debugging y auditoría.
 
 ### Stack que Uso
 
-- **Monitorización**: Prometheus + Grafana para métricas de infraestructura. LangFuse o Weights & Biases Prompts para métricas de IA.
+- **Monitorización**: Prometheus + Grafana para métricas de infraestructura. Langfuse o Weights & Biases para métricas de IA.
 - **Alerting**: Alertmanager con umbrales dinámicos (ajustan según la hora del día y el volumen de tráfico).
 - **Trazabilidad**: OpenTelemetry para tracing distribuido a través del pipeline de IA y el sistema legacy.
 - **Dashboard unificado**: Un solo panel con las 5 métricas anteriores. Si un CTO no puede ver el estado de su sistema de IA en 5 segundos, el dashboard está mal diseñado.
 
 ---
 
-## ⚡ Lecciones de 30 Años en Infraestructura Crítica
+## Lecciones de 30 Años en Infraestructura Crítica
 
 1. **Fallos catastróficos vienen de componentes que no monitorizabas**: En IA, el componente ignorado suele ser el pipeline de datos.
 2. **El 90% de los incidentes son silenciosos**: No hay 500 error, hay degradación gradual que nadie detecta hasta que los usuarios se quejan. En IA, esto se multiplica.
@@ -137,7 +137,7 @@ La capa anti-corrupción:
 
 AIOps para sistemas legacy no es glamuroso. No vas a publicar papers ni a dar charlas en conferencias. Pero es el trabajo real de un CTO que opera tecnología en producción: asegurar que los sistemas nuevos (IA) conviven con los viejos (legacy) sin que ninguno de los dos explote.
 
-Mi enfoque: métricas claras, capas de aislamiento bien definidas, y una obsesión enfermiza por la monitorización. La IA no es diferente de cualquier otro sistema crítico que haya operado en 30 años. Solo requiere entender sus fragilidades específicas.
+Mi enfoque: métricas claras, capas de aislamiento bien definidas, y una obsesión enfermiza por la monitorización. La IA no es diferente de cualquier otro sistema crítico que haya operado antes. Solo requiere entender sus fragilidades específicas.
 
 ---
 
