@@ -6,7 +6,16 @@ import "@/styles/global.css";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0f1419">
+    <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+    <!-- Home screen app: opens full screen with its own icon and name. -->
+    <link rel="manifest" href="/bingoassistant/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/bingoassistant/icon-180.png">
+    <link rel="icon" type="image/png" href="/bingoassistant/icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Bingo">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>Bingo Assistant</title>
     <style is:global>
         .bingo-page {
@@ -65,20 +74,29 @@ import "@/styles/global.css";
         .bingo-toast { animation: bingo-toast-in 0.3s forwards, bingo-toast-out 0.3s forwards 3.2s; }
     </style>
 </head>
-<body class="bingo-page m-0 p-0 min-h-screen pb-[calc(80px+env(safe-area-inset-bottom))] font-sans text-base leading-snug antialiased bg-[var(--bg)]! text-[var(--text)]! [overscroll-behavior-y:none] [-webkit-tap-highlight-color:transparent]">
+<body class="bingo-page m-0 p-0 min-h-screen pb-[calc(80px+env(safe-area-inset-bottom))] font-sans text-base leading-snug antialiased bg-[var(--bg)]! text-[var(--text)]! [overscroll-behavior-y:none] [-webkit-tap-highlight-color:transparent] [touch-action:manipulation]">
 
 <div class="mx-auto max-w-[720px] px-3">
     <header class="sticky top-0 z-50 flex items-center gap-2 -mx-3 px-3 pt-[calc(env(safe-area-inset-top)+10px)] pb-2.5 mb-2 border-b border-[var(--border)] backdrop-blur-md" style="background: color-mix(in srgb, var(--bg) 92%, transparent);">
-        <h1 class="flex-1 m-0 text-lg font-bold tracking-tight normal-case">Bingo<span class="text-[var(--accent)]">.</span></h1>
+        <h1 class="flex-1 m-0 text-lg font-bold tracking-tight normal-case text-[var(--text)]">Bingo<span class="text-[var(--accent)]">.</span></h1>
         <button type="button" class="rounded-md! border-none bg-[var(--accent)] text-white px-3.5 py-2 text-sm font-semibold cursor-pointer min-h-[38px] transition-transform active:scale-[0.96]" id="btnNuevoCarton" aria-label="Añadir cartón">+ Cartón</button>
         <div class="relative">
             <button type="button" class="rounded-md! border-none bg-[var(--surface-2)] text-[var(--text)] w-[38px] h-[38px] inline-flex items-center justify-center text-lg cursor-pointer active:scale-[0.96] transition-transform" id="btnMenu" aria-label="Menú">⋯</button>
             <div class="hidden absolute top-full right-0 mt-1 bg-[var(--surface)] border border-[var(--border)] rounded-md! p-1 min-w-[180px] z-[60] shadow-[var(--shadow)] data-[open=true]:block" id="menuPop">
                 <button type="button" class="block w-full bg-transparent border-none text-[var(--text)] text-left px-3 py-2.5 text-sm cursor-pointer rounded-sm! font-[inherit] active:bg-[var(--surface-2)]" id="btnNuevaPartida">Nueva partida</button>
+                <button type="button" class="block w-full bg-transparent border-none text-[var(--text)] text-left px-3 py-2.5 text-sm cursor-pointer rounded-sm! font-[inherit] active:bg-[var(--surface-2)]" id="btnInstalar">Añadir a pantalla de inicio</button>
                 <button type="button" class="block w-full bg-transparent border-none text-[var(--danger)] text-left px-3 py-2.5 text-sm cursor-pointer rounded-sm! font-[inherit] active:bg-[var(--surface-2)]" id="btnLimpiarTodo">Borrar todo</button>
             </div>
         </div>
     </header>
+
+    <section class="hidden items-center gap-3 rounded-lg! p-3 px-3.5 mb-3 text-white [background:linear-gradient(135deg,var(--accent),#059669)] data-[show=true]:flex" id="endBanner" role="status">
+        <div class="flex-1 min-w-0">
+            <div class="text-lg font-extrabold leading-tight" id="endBannerText"></div>
+            <div class="text-xs opacity-90">Partida terminada. Si fue un error, usa Deshacer.</div>
+        </div>
+        <button type="button" class="shrink-0 rounded-md! border-none bg-white text-[#047857] px-3.5 min-h-[44px] text-sm font-bold cursor-pointer active:scale-[0.96] transition-transform" id="btnEndNueva">Nueva partida</button>
+    </section>
 
     <section class="flex items-center gap-3 bg-[var(--surface)] border border-[var(--border)] rounded-lg! p-2.5 px-3.5 mb-3 min-h-[58px]" id="lastCalled"></section>
 
@@ -92,23 +110,24 @@ import "@/styles/global.css";
     <div class="flex items-center gap-2 mt-4 mb-2 px-1">
         <h2 class="flex-1 m-0 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider" id="cartonesTitle">Cartones</h2>
     </div>
-    <section class="flex flex-col gap-2" id="cartones"></section>
+    <section class="flex flex-col gap-2 scroll-mt-20" id="cartones"></section>
 </div>
 
 <button type="button" class="hidden fixed right-4 bottom-[calc(20px+env(safe-area-inset-bottom))] z-30 rounded-full! border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] px-4 py-2.5 text-sm font-semibold cursor-pointer items-center gap-1.5 shadow-[var(--shadow)] active:scale-[0.95] transition-transform data-[show=true]:inline-flex" id="fabUndo">↶ Deshacer último</button>
 
-<div class="fixed bottom-[calc(20px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[200] flex flex-col gap-2 items-center pointer-events-none w-[calc(100%-24px)] max-w-[440px]" id="toastStack"></div>
+<div class="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[200] flex flex-col gap-2 items-center pointer-events-none w-[calc(100%-24px)] max-w-[440px]" id="toastStack"></div>
 
 <div class="fixed inset-0 bg-black/60 z-[100] flex items-end justify-center opacity-0 pointer-events-none transition-opacity duration-200 sm:items-center data-[open=true]:opacity-100 data-[open=true]:pointer-events-auto" id="modalBg">
     <div class="bg-[var(--bg)] w-full max-w-[720px] max-h-[92vh] sm:max-h-[86vh] rounded-t-2xl! sm:rounded-2xl! p-3.5 pb-[calc(14px+env(safe-area-inset-bottom))] overflow-y-auto translate-y-full transition-transform duration-[250ms] border-t border-[var(--border)] [[data-open=true]_&]:translate-y-0" role="dialog" aria-modal="true" id="modalCard">
         <div class="flex items-center mb-3">
-            <h2 class="m-0 text-lg flex-1 normal-case font-bold" id="modalTitle">Nuevo cartón</h2>
-            <button type="button" class="rounded-md! border-none bg-transparent text-[var(--muted)] w-[38px] h-[38px] inline-flex items-center justify-center text-lg cursor-pointer active:scale-[0.96] transition-transform" id="modalClose" aria-label="Cerrar">✕</button>
+            <h2 class="m-0 text-lg flex-1 normal-case font-bold text-[var(--text)]" id="modalTitle">Nuevo cartón</h2>
+            <button type="button" class="rounded-md! border-none bg-transparent text-[var(--muted)] w-11 h-11 inline-flex items-center justify-center text-lg cursor-pointer active:scale-[0.96] transition-transform" id="modalClose" aria-label="Cerrar">✕</button>
         </div>
 
         <div class="mb-3">
             <label class="block text-xs text-[var(--muted)] mb-1 uppercase tracking-wider" for="cId">Identificador (#)</label>
             <input type="text" id="cId" inputmode="numeric" placeholder="ej. 134" maxlength="12" class="w-full bg-[var(--surface)] text-[var(--text)] border border-[var(--border)] rounded-md! px-3 py-2.5 text-base font-[inherit] focus:outline focus:outline-2 focus:outline-[var(--accent)] focus:border-[var(--accent)]">
+            <div class="hidden text-xs mt-1 text-[var(--accent)] data-[show=true]:block data-[warn=true]:text-[var(--warn)]" id="idHint"></div>
         </div>
 
         <div class="mb-3">
@@ -119,19 +138,30 @@ import "@/styles/global.css";
             </label>
             <div class="hidden relative mt-2 data-[show=true]:block" id="photoWrap">
                 <img class="w-full max-h-[280px] object-contain rounded-lg! bg-[var(--surface)] block" id="photoPreview" alt="">
-                <button type="button" class="absolute top-1.5 right-1.5 bg-black/60 text-white border-none rounded-full! w-[30px] h-[30px] text-base cursor-pointer" id="photoRemove" aria-label="Quitar foto">✕</button>
+                <button type="button" class="absolute top-1.5 right-1.5 bg-black/60 text-white border-none rounded-full! w-11 h-11 text-base cursor-pointer" id="photoRemove" aria-label="Quitar foto">✕</button>
             </div>
         </div>
 
         <div class="mb-3">
-            <div class="block text-xs text-[var(--muted)] mb-1 uppercase tracking-wider">Números (3 filas × 9 columnas, dejar vacío los huecos)</div>
+            <div class="flex items-end gap-2 mb-1">
+                <div class="flex-1 text-xs text-[var(--muted)] uppercase tracking-wider">Números · 5 por fila, deja vacíos los huecos</div>
+                <button type="button" class="shrink-0 rounded-md! border border-[var(--border)] bg-[var(--surface-2)] text-[var(--danger)] px-3 min-h-[36px] text-sm font-semibold cursor-pointer active:scale-[0.96] transition-transform disabled:opacity-40 disabled:cursor-default" id="gridClear">Borrar números</button>
+            </div>
+            <div class="grid grid-cols-9 gap-[3px] px-0.5 mb-0.5" aria-hidden="true">
+                {["1-9", "10-19", "20-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80-90"].map((r) => (
+                    <div class="text-center text-[10px] sm:text-xs text-[var(--muted)] [font-variant-numeric:tabular-nums]">{r}</div>
+                ))}
+            </div>
             <div class="grid grid-cols-9 gap-[3px] bg-[var(--border)] p-0.5 rounded-md!" id="editGrid"></div>
-            <div class="text-xs text-[var(--muted)] mt-1 data-[warn=true]:text-[var(--warn)]" id="editHint">Cada fila debe tener 5 números. Columnas: 1-9, 10-19, 20-29… 80-90.</div>
+            <div class="text-xs text-[var(--muted)] mt-1 [font-variant-numeric:tabular-nums]" id="editHint"></div>
         </div>
 
-        <div class="flex gap-2 mt-4 sticky bottom-0 bg-[var(--bg)] pt-2">
-            <button type="button" class="flex-1 rounded-md! border-none bg-[var(--surface-2)] text-[var(--text)] px-3.5 py-2 text-sm font-semibold cursor-pointer min-h-[38px] active:scale-[0.96] transition-transform" id="modalCancel">Cancelar</button>
-            <button type="button" class="flex-1 rounded-md! border-none bg-[var(--accent)] text-white px-3.5 py-2 text-sm font-semibold cursor-pointer min-h-[38px] active:scale-[0.96] transition-transform" id="modalSave">Guardar</button>
+        <div class="mt-4 sticky bottom-0 bg-[var(--bg)] pt-2">
+            <div class="hidden text-sm text-[var(--warn)] mb-2 data-[show=true]:block" id="saveHint" role="status"></div>
+            <div class="flex gap-2">
+                <button type="button" class="flex-1 rounded-md! border-none bg-[var(--surface-2)] text-[var(--text)] px-3.5 py-2 text-base font-semibold cursor-pointer min-h-[44px] active:scale-[0.96] transition-transform" id="modalCancel">Cancelar</button>
+                <button type="button" class="flex-1 rounded-md! border-none bg-[var(--accent)] text-white px-3.5 py-2 text-base font-semibold cursor-pointer min-h-[44px] active:scale-[0.96] transition-transform disabled:opacity-40 disabled:cursor-default disabled:active:scale-100" id="modalSave">Guardar</button>
+            </div>
         </div>
     </div>
 </div>
@@ -142,12 +172,18 @@ import "@/styles/global.css";
 'use strict';
 
 const STORAGE_KEY = 'bingoState.v1';
+const CATALOG_KEY = 'bingoCartones.v1';
+
+// Every cartón ever saved, by id. Outlives removing it from the game, so typing
+// a known id in "Nuevo cartón" restores its numbers and photo.
+let catalog = {};
 
 let state = {
     cartones: [],
     salidos: [],
     avisosLinea: [],
     avisosBingo: [],
+    lineaEnBola: 0, // how many balls were out when line was sung
     partidaId: Date.now()
 };
 
@@ -172,34 +208,69 @@ const SEED = [
 
 function load() {
     try {
+        catalog = JSON.parse(localStorage.getItem(CATALOG_KEY)) || {};
+    } catch {}
+    try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.cartones)) {
+                // The game stores only ids pointing into the catalog. Older saves held
+                // whole cartón objects: move those into the catalog.
+                parsed.cartones.forEach(c => {
+                    if (typeof c !== 'string') catalog[c.id] = c;
+                });
+                parsed.cartones = parsed.cartones
+                    .map(c => catalog[typeof c === 'string' ? c : c.id])
+                    .filter(Boolean);
                 state = Object.assign(state, parsed);
                 return;
             }
         }
     } catch {}
-    state.cartones = SEED.map(c => ({...c}));
+    state.cartones = SEED.map(c => (catalog[c.id] ??= {...c}));
 }
 
 let saveTimer = null;
 let quotaWarned = false;
+function writeNow() {
+    clearTimeout(saveTimer);
+    try {
+        // Catalog first: the game's ids are useless if their cartones weren't saved.
+        localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, cartones: state.cartones.map(c => c.id) }));
+        quotaWarned = false;
+    } catch {
+        if (!quotaWarned) {
+            quotaWarned = true;
+            toast('No se puede guardar (cuota llena). Quita fotos.', 'warn');
+        }
+    }
+}
+
 function save() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            quotaWarned = false;
-        } catch {
-            if (!quotaWarned) {
-                quotaWarned = true;
-                toast('No se puede guardar (cuota llena). Quita fotos.', 'warn');
-            }
-        }
-    }, 200);
+    saveTimer = setTimeout(writeNow, 200);
 }
+
+// Keep the screen on during the game: iPhone auto-lock would turn it off between balls.
+// The lock is dropped whenever the page is hidden, so it's requested again on return
+// and on any tap (some browsers only grant it after a user gesture).
+let wakeLock = null;
+async function keepAwake() {
+    if (document.hidden || (wakeLock && !wakeLock.released)) return;
+    try {
+        wakeLock = await navigator.wakeLock.request('screen');
+    } catch {}
+}
+document.addEventListener('pointerdown', keepAwake);
+
+// iOS may kill a backgrounded Safari tab without warning: don't leave a pending save behind.
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) writeNow();
+    else keepAwake();
+});
+keepAwake();
 
 function colRange(col) {
     if (col === 0) return [1, 9];
@@ -236,42 +307,75 @@ function cartonStats(carton) {
     return { marcados, total, lineasCompletas, minFaltaLinea, faltaBingo };
 }
 
-function detectAvisos() {
-    const newAvisosLinea = new Set(state.avisosLinea);
-    const newAvisosBingo = new Set(state.avisosBingo);
-    const salidosSet = new Set(state.salidos);
-
+// state.avisosLinea / avisosBingo hold the ids of the cartones that sang line / bingo this game.
+// Line is sung once per game (any cartón); after that only bingo is announced, and one number
+// bringing both shows only bingo. Undoing the mistake that gave line/bingo makes it unsung again,
+// otherwise a stray tap would silence the real one for the rest of the game.
+function detectAvisos(announce) {
+    const conLinea = [];
+    const conBingo = [];
     state.cartones.forEach(c => {
-        let lineas = 0;
-        c.filas.forEach((fila, idx) => {
-            const total = fila.filter(n => n != null).length;
-            const mark = fila.filter(n => n != null && salidosSet.has(n)).length;
-            if (mark === total && total > 0) {
-                lineas++;
-                const key = `${c.id}-L${idx}-${state.partidaId}`;
-                if (!newAvisosLinea.has(key)) {
-                    newAvisosLinea.add(key);
-                    toast(`¡Línea en #${c.id}!`, 'warn');
-                    vibrate([120, 60, 120]);
-                }
-            }
-        });
-        if (lineas === 3) {
-            const key = `${c.id}-${state.partidaId}`;
-            if (!newAvisosBingo.has(key)) {
-                newAvisosBingo.add(key);
-                toast(`¡¡¡ BINGO en #${c.id} !!!`, 'bingo');
-                vibrate([200, 80, 200, 80, 400]);
-            }
-        }
+        const { lineasCompletas } = cartonStats(c);
+        if (lineasCompletas > 0) conLinea.push(c.id);
+        if (lineasCompletas === 3) conBingo.push(c.id);
     });
 
-    state.avisosLinea = [...newAvisosLinea];
-    state.avisosBingo = [...newAvisosBingo];
+    const nuevosBingos = conBingo.filter(id => !state.avisosBingo.includes(id));
+    state.avisosBingo = conBingo;
+
+    const lineaNueva = conLinea.length > 0 && state.avisosLinea.length === 0;
+    if (lineaNueva) {
+        state.avisosLinea = conLinea;
+        state.lineaEnBola = state.salidos.length;
+    } else {
+        // Keep the winners that still have their line; if all were undone, whoever has one now.
+        const siguen = state.avisosLinea.filter(id => conLinea.includes(id));
+        state.avisosLinea = siguen.length ? siguen : conLinea;
+    }
+
+    if (!announce) return;
+    const verCartones = () => document.getElementById('cartones').scrollIntoView({ behavior: 'smooth' });
+    if (nuevosBingos.length) {
+        toast(`¡¡¡ BINGO en #${nuevosBingos.join(', #')} !!!`, 'bingo', verCartones);
+        vibrate([200, 80, 200, 80, 400]);
+    } else if (lineaNueva) {
+        toast(`¡Línea en #${conLinea.join(', #')}!`, 'warn', verCartones);
+        vibrate([120, 60, 120]);
+    }
+}
+
+// pattern = [on, off, on, ...] in ms.
+// iOS Safari has no navigator.vibrate, but since iOS 18 clicking an <input switch> gives a
+// haptic tap, so on iPhone each "on" becomes one tap. It only works inside a user gesture,
+// which holds here: line/bingo are detected right after tapping a ball. iPad has no haptics.
+let hapticSwitch = null;
+function hapticTap() {
+    if (!hapticSwitch) {
+        hapticSwitch = document.createElement('label');
+        hapticSwitch.style.display = 'none';
+        hapticSwitch.setAttribute('aria-hidden', 'true');
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.setAttribute('switch', '');
+        hapticSwitch.appendChild(input);
+        document.body.appendChild(hapticSwitch);
+    }
+    hapticSwitch.click();
 }
 
 function vibrate(pattern) {
-    if (navigator.vibrate) try { navigator.vibrate(pattern); } catch {}
+    if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch {}
+        return;
+    }
+    let t = 0;
+    pattern.forEach((ms, i) => {
+        if (i % 2 === 0) {
+            if (t === 0) hapticTap(); // first tap synchronously, while the gesture is still active
+            else setTimeout(hapticTap, t);
+        }
+        t += ms;
+    });
 }
 
 const TOAST_BASE = 'bingo-toast pointer-events-auto text-center w-full font-semibold border rounded-lg! shadow-[var(--shadow)]';
@@ -282,27 +386,38 @@ const TOAST_VARIANT = {
     bingo: 'text-white border-[var(--accent)] text-[17px] py-4 px-5 [background:linear-gradient(135deg,var(--accent),#059669)]'
 };
 
-function toast(msg, type) {
+function toast(msg, type, onClick) {
     const el = document.createElement('div');
     el.className = `${TOAST_BASE} ${TOAST_VARIANT[type || ''] || TOAST_VARIANT['']}`;
     el.textContent = msg;
+    if (onClick) {
+        const hint = document.createElement('div');
+        hint.className = 'text-xs font-normal opacity-80 mt-0.5';
+        hint.textContent = 'Toca para ver el cartón';
+        el.appendChild(hint);
+        el.classList.add('cursor-pointer');
+        el.addEventListener('click', onClick);
+    }
     document.getElementById('toastStack').appendChild(el);
     setTimeout(() => el.remove(), 3700);
 }
 
-const BALL_BASE = 'aspect-square flex items-center justify-center text-sm font-bold rounded-full! select-none transition-transform duration-150 [font-variant-numeric:tabular-nums] active:scale-[0.88]';
+const BALL_BASE = 'aspect-square flex items-center justify-center text-sm sm:text-xl font-bold rounded-full! select-none transition-transform duration-150 [font-variant-numeric:tabular-nums] active:scale-[0.88]';
 const BALL_IDLE_PLAIN = 'bg-[var(--surface-2)] text-[var(--text)]';
 const BALL_IDLE_IN = 'bg-[var(--surface-2)] text-[var(--text)] ring-2 ring-inset ring-[var(--accent)]/60';
-const BALL_IDLE_OUT = 'bg-[var(--surface-2)] text-[var(--muted)] opacity-50';
+const BALL_IDLE_OUT = 'bg-[var(--surface-2)] text-[var(--muted)]';
 const BALL_LINEA_WIN = 'bg-[var(--warn)] text-black font-extrabold';
 const BALL_BINGO_WIN = '[background:linear-gradient(135deg,var(--warn),var(--accent))] text-white font-extrabold';
 const BALL_MARKED_IN = 'bg-[var(--accent)] text-white';
 const BALL_MARKED_OUT = 'bg-[var(--surface-2)] text-[var(--muted)] opacity-40 line-through';
 
+// Balls that would give line / bingo. No line hints once line is sung, none at all after bingo.
 function computeWinners() {
     const salidosSet = new Set(state.salidos);
     const linea = new Set();
     const bingo = new Set();
+    if (state.avisosBingo.length) return { linea, bingo };
+    const lineaCantada = state.avisosLinea.length > 0;
     state.cartones.forEach(c => {
         const filaState = c.filas.map(fila => {
             let t = 0, m = 0;
@@ -318,7 +433,7 @@ function computeWinners() {
             if (f.t > 0 && f.pendientes.length === 1 && f.m === f.t - 1) {
                 const n = f.pendientes[0];
                 if (lineasCompletas === 2) bingo.add(n);
-                else linea.add(n);
+                else if (!lineaCantada) linea.add(n);
             }
         });
     });
@@ -356,6 +471,12 @@ function renderBombo() {
         b.addEventListener('click', () => toggleNumero(i));
         bombo.appendChild(b);
     }
+}
+
+function renderEndBanner() {
+    const ids = state.avisosBingo;
+    document.getElementById('endBanner').dataset.show = ids.length ? 'true' : 'false';
+    document.getElementById('endBannerText').textContent = `¡Bingo en #${ids.join(', #')}!`;
 }
 
 function renderLastCalled() {
@@ -398,12 +519,14 @@ function renderStats() {
         }
     });
 
-    const mejorLineaTxt = mejorLinea
-        ? `<div class="${STAT_V}">${mejorLinea.f}</div><div class="${STAT_L}">→ línea #${escapeHtml(mejorLinea.id)}</div>`
-        : `<div class="${STAT_V}">—</div><div class="${STAT_L}">línea</div>`;
-    const mejorBingoTxt = mejorBingo
-        ? `<div class="${STAT_V}">${mejorBingo.f}</div><div class="${STAT_L}">→ bingo #${escapeHtml(mejorBingo.id)}</div>`
-        : `<div class="${STAT_V}">—</div><div class="${STAT_L}">bingo</div>`;
+    const ganadores = ids => ids.map(id => `#${escapeHtml(id)}`).join(', ');
+    const hecho = `<div class="${STAT_V} text-[var(--accent)]!">✓</div>`;
+    let mejorLineaTxt = `<div class="${STAT_V}">—</div><div class="${STAT_L}">línea</div>`;
+    if (state.avisosLinea.length) mejorLineaTxt = `${hecho}<div class="${STAT_L}">línea ${ganadores(state.avisosLinea)}</div>`;
+    else if (mejorLinea) mejorLineaTxt = `<div class="${STAT_V}">${mejorLinea.f}</div><div class="${STAT_L}">→ línea #${escapeHtml(mejorLinea.id)}</div>`;
+    let mejorBingoTxt = `<div class="${STAT_V}">—</div><div class="${STAT_L}">bingo</div>`;
+    if (state.avisosBingo.length) mejorBingoTxt = `${hecho}<div class="${STAT_L}">bingo ${ganadores(state.avisosBingo)}</div>`;
+    else if (mejorBingo) mejorBingoTxt = `<div class="${STAT_V}">${mejorBingo.f}</div><div class="${STAT_L}">→ bingo #${escapeHtml(mejorBingo.id)}</div>`;
 
     el.innerHTML = `
         <div class="${STAT_BOX}"><div class="${STAT_V}">${total}<span class="text-[var(--muted)] text-sm font-medium">/90</span></div><div class="${STAT_L}">salidos</div></div>
@@ -412,7 +535,11 @@ function renderStats() {
     `;
 }
 
-const CARTON_BASE = 'bg-[var(--surface)] border border-[var(--border)] rounded-lg! p-2.5 transition-[border-color] duration-200';
+const CARTON_BASE = 'bg-[var(--surface)] border border-[var(--border)] rounded-lg! p-2.5 sm:p-3.5 transition-[border-color] duration-200';
+// 44px buttons: Apple's minimum comfortable tap target.
+const CARTON_BTN = 'inline-flex items-center justify-center w-11 h-11 rounded-md! border border-[var(--border)] bg-[var(--surface-2)] cursor-pointer active:scale-[0.94] transition-transform';
+const ICON_EDIT = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const ICON_DEL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 const CARTON_NEAR = 'border-[var(--warn)]!';
 const CARTON_BINGO = 'border-[var(--accent)]! [background:linear-gradient(135deg,var(--surface),var(--accent-soft))]';
 const BADGE_BASE = 'text-[11px] font-bold py-[3px] px-2 rounded-full! uppercase tracking-wider';
@@ -432,42 +559,56 @@ function renderCartones() {
         return;
     }
 
+    const lineaCantada = state.avisosLinea.length > 0;
+    const bingoCantado = state.avisosBingo.length > 0;
+    // The line winner goes first while it's being checked (until the next ball is marked).
+    const pinLinea = lineaCantada && state.salidos.length === state.lineaEnBola;
+    const rank = ({ c, s }) => {
+        if (s.lineasCompletas === 3) return 0;
+        if (pinLinea && state.avisosLinea.includes(c.id)) return 1;
+        return 2;
+    };
+    // Then by what is still in play: closest to line before it's sung, closest to bingo after.
+    const objetivo = ({ s }) => (lineaCantada ? s.faltaBingo : s.minFaltaLinea);
+    const desempate = ({ s }) => (lineaCantada ? s.minFaltaLinea : s.faltaBingo);
     const enriched = state.cartones.map(c => ({ c, s: cartonStats(c) }));
-    enriched.sort((a, b) => {
-        if ((a.s.lineasCompletas === 3) !== (b.s.lineasCompletas === 3))
-            return a.s.lineasCompletas === 3 ? -1 : 1;
-        if (a.s.faltaBingo !== b.s.faltaBingo) return a.s.faltaBingo - b.s.faltaBingo;
-        return a.s.minFaltaLinea - b.s.minFaltaLinea;
-    });
+    enriched.sort((a, b) => rank(a) - rank(b) || objetivo(a) - objetivo(b) || desempate(a) - desempate(b));
 
     const salidosSet = new Set(state.salidos);
 
     enriched.forEach(({ c, s }) => {
         const card = document.createElement('article');
+        const ganoLinea = state.avisosLinea.includes(c.id);
         let cls = CARTON_BASE;
         if (s.lineasCompletas === 3) cls += ` ${CARTON_BINGO}`;
-        else if (s.faltaBingo <= 1 || (s.lineasCompletas === 0 && s.minFaltaLinea <= 1)) cls += ` ${CARTON_NEAR}`;
+        else if (!bingoCantado && (s.faltaBingo <= 1 || (!lineaCantada && s.minFaltaLinea <= 1))) cls += ` ${CARTON_NEAR}`;
         card.className = cls;
 
         let badge = '';
         if (s.lineasCompletas === 3) badge = `<span class="${BADGE_BASE} bg-[var(--accent)] text-white">Bingo</span>`;
-        else if (s.faltaBingo === 1) badge = `<span class="${BADGE_BASE} bg-[var(--warn)] text-black">1 a bingo</span>`;
-        else if (s.lineasCompletas === 0 && s.minFaltaLinea === 1) badge = `<span class="${BADGE_BASE} bg-[var(--accent-soft)] text-[var(--accent)]">1 a línea</span>`;
+        else if (!bingoCantado && s.faltaBingo === 1) badge = `<span class="${BADGE_BASE} bg-[var(--warn)] text-black">1 a bingo</span>`;
+        else if (ganoLinea) badge = `<span class="${BADGE_BASE} bg-[var(--warn)] text-black">Línea</span>`;
+        else if (!lineaCantada && s.minFaltaLinea === 1) badge = `<span class="${BADGE_BASE} bg-[var(--accent-soft)] text-[var(--accent)]">1 a línea</span>`;
 
         let statusTxt = '';
         if (s.lineasCompletas === 3) statusTxt = `${s.marcados}/${s.total} · cartón completo`;
         else if (s.lineasCompletas >= 1) statusTxt = `${s.marcados}/${s.total} · ${s.lineasCompletas} línea${s.lineasCompletas !== 1 ? 's' : ''} · falta ${s.faltaBingo} para bingo`;
+        else if (lineaCantada) statusTxt = `${s.marcados}/${s.total} · falta ${s.faltaBingo} para bingo`;
         else statusTxt = `${s.marcados}/${s.total} · falta ${s.minFaltaLinea} para línea`;
 
         const head = document.createElement('div');
-        head.className = 'flex items-center gap-2 mb-2';
+        head.className = 'flex items-center gap-2 mb-2 sm:mb-3';
         head.innerHTML = `
-            <div class="text-base font-bold text-[var(--text)]"><span class="text-[var(--muted)]">#</span>${escapeHtml(c.id)}</div>
-            ${badge}
-            <div class="text-xs text-[var(--muted)] flex-1">${statusTxt}</div>
-            <div class="flex gap-1">
-                <button class="bg-transparent border-none text-[var(--muted)] cursor-pointer p-1.5 text-base leading-none rounded-sm! active:bg-[var(--surface-2)]" data-act="edit" title="Editar" aria-label="Editar cartón ${escapeHtml(c.id)}">✎</button>
-                <button class="bg-transparent border-none text-[var(--muted)] cursor-pointer p-1.5 text-base leading-none rounded-sm! active:bg-[var(--surface-2)]" data-act="del" title="Eliminar" aria-label="Eliminar cartón ${escapeHtml(c.id)}">🗑</button>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                    <div class="text-lg sm:text-xl font-bold text-[var(--text)]"><span class="text-[var(--muted)]">#</span>${escapeHtml(c.id)}</div>
+                    ${badge}
+                </div>
+                <div class="text-xs sm:text-sm text-[var(--muted)] mt-0.5">${statusTxt}</div>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" class="${CARTON_BTN} text-[var(--text)]" data-act="edit" title="Editar" aria-label="Editar cartón ${escapeHtml(c.id)}">${ICON_EDIT}</button>
+                <button type="button" class="${CARTON_BTN} text-[var(--danger)]" data-act="del" title="Quitar de la partida" aria-label="Quitar cartón ${escapeHtml(c.id)}">${ICON_DEL}</button>
             </div>
         `;
         head.querySelector('[data-act=edit]').addEventListener('click', () => openModal(c));
@@ -475,11 +616,12 @@ function renderCartones() {
         card.appendChild(head);
 
         const grid = document.createElement('div');
-        grid.className = 'grid grid-cols-9 gap-0.5 bg-[var(--border)] p-px rounded-sm!';
+        grid.className = 'grid grid-cols-9 gap-0.5 bg-[var(--border)] p-px rounded-sm! overflow-hidden';
         c.filas.forEach(fila => {
             fila.forEach(n => {
                 const cell = document.createElement('div');
-                let cellCls = 'aspect-square flex items-center justify-center text-[11px] font-semibold [font-variant-numeric:tabular-nums]';
+                // Fixed height instead of square: on iPad a square cell would be ~75px tall.
+                let cellCls = 'h-8 sm:h-11 flex items-center justify-center text-base sm:text-xl font-bold [font-variant-numeric:tabular-nums]';
                 if (n == null) {
                     cellCls += ' bg-transparent';
                 } else if (salidosSet.has(n)) {
@@ -498,62 +640,172 @@ function renderCartones() {
     });
 }
 
-function render() {
-    detectAvisos();
+// announce=false on page load: reopening the app must not re-announce line/bingo.
+function render(announce = true) {
+    detectAvisos(announce);
+    renderEndBanner();
     renderLastCalled();
     renderStats();
     renderBombo();
     renderCartones();
-    document.getElementById('fabUndo').dataset.show = state.salidos.length > 0 ? 'true' : 'false';
+    renderUndo();
     save();
 }
 
+// Every tap, so Deshacer reverts the last action instead of always dropping the last number:
+// a stray tap on a marked ball unmarks it, and Deshacer must put it back. In memory only;
+// after a reload Deshacer falls back to dropping the last number.
+let historial = [];
+
 function toggleNumero(n) {
     const idx = state.salidos.indexOf(n);
-    if (idx >= 0) state.salidos.splice(idx, 1);
-    else state.salidos.push(n);
+    if (idx >= 0) {
+        state.salidos.splice(idx, 1);
+        historial.push({ n, idx });
+        toast(`Desmarcado el ${n}`);
+    } else {
+        state.salidos.push(n);
+        historial.push({ n });
+    }
     render();
 }
 
 function undoUltimo() {
-    if (state.salidos.length === 0) return;
-    state.salidos.pop();
+    const last = historial.pop();
+    if (!last) state.salidos.pop();
+    else if (last.idx == null) state.salidos.splice(state.salidos.indexOf(last.n), 1);
+    else state.salidos.splice(last.idx, 0, last.n);
     render();
 }
 
-function nuevaPartida() {
-    if (!confirm('¿Empezar nueva partida? Se borran los números cantados.')) return;
+function renderUndo() {
+    const fab = document.getElementById('fabUndo');
+    const last = historial[historial.length - 1];
+    const lastN = state.salidos[state.salidos.length - 1];
+    fab.dataset.show = last || lastN != null ? 'true' : 'false';
+    fab.textContent = last?.idx != null ? `↶ Volver a marcar el ${last.n}` : `↶ Deshacer el ${last ? last.n : lastN}`;
+}
+
+function nuevaPartida(skipConfirm) {
+    if (!skipConfirm && !confirm('¿Empezar nueva partida? Se borran los números cantados.')) return;
     state.salidos = [];
     state.avisosLinea = [];
     state.avisosBingo = [];
+    state.lineaEnBola = 0;
     state.partidaId = Date.now();
+    historial = [];
     render();
 }
 
 function limpiarTodo() {
-    if (!confirm('¿Borrar TODO? Cartones y partida desaparecen.')) return;
+    if (!confirm('¿Borrar TODO? Se borran la partida y todos los cartones guardados.')) return;
+    catalog = {};
     state = {
         cartones: [],
         salidos: [],
         avisosLinea: [],
         avisosBingo: [],
+        lineaEnBola: 0,
         partidaId: Date.now()
     };
+    historial = [];
     render();
 }
 
 function removeCarton(id) {
-    if (!confirm(`¿Eliminar cartón #${id}?`)) return;
+    if (!confirm(`¿Quitar cartón #${id} de la partida?\nQueda guardado: escribe #${id} al añadir un cartón para recuperarlo.`)) return;
     state.cartones = state.cartones.filter(c => c.id !== id);
     render();
-    toast(`Cartón #${id} eliminado`);
+    toast(`Cartón #${id} quitado`);
 }
 
 let editingId = null;
 let photoDataUrl = null;
+// Id whose saved cartón is currently filled into the form (null if the user typed it themselves).
+let restoredId = null;
+// True once the user changed anything in the open form; closing then asks first.
+let formDirty = false;
+
+function setIdHint(text, warn) {
+    const hint = document.getElementById('idHint');
+    hint.textContent = text || '';
+    hint.dataset.show = text ? 'true' : 'false';
+    hint.dataset.warn = warn ? 'true' : 'false';
+}
+
+function gridHasNumbers() {
+    return [...document.querySelectorAll('#editGrid input')].some(i => i.value.trim() !== '');
+}
+
+function handleIdInput(e) {
+    formDirty = true;
+    if (!editingId) {
+        const id = e.target.value.trim();
+        const saved = catalog[id];
+        const inGame = state.cartones.some(c => c.id === id);
+        // Never overwrite numbers the user typed by hand; only an empty grid or a previous restore.
+        if (saved && !inGame && (restoredId || !gridHasNumbers())) {
+            restoredId = id;
+            photoDataUrl = saved.fotoDataUrl || null;
+            renderPhotoPreview();
+            buildEditGrid(saved.filas);
+            setIdHint(`✓ Cartón #${id} recuperado`);
+        } else {
+            // Typing "13" passes through "1": undo a restore the user typed past.
+            if (restoredId) {
+                restoredId = null;
+                photoDataUrl = null;
+                renderPhotoPreview();
+                buildEditGrid(null);
+            }
+            if (saved && !inGame) {
+                setIdHint(`Hay un cartón #${id} guardado, pero ya has escrito números. Para cargarlo: Borrar números y vuelve a escribir #${id}.`, true);
+            } else {
+                setIdHint('');
+            }
+        }
+    }
+    updateSaveState();
+}
+
+// First thing that stops the cartón from being saved, or null if it's well formed.
+function formProblem() {
+    const id = document.getElementById('cId').value.trim();
+    const { invalid, repeated, rowCounts, colCounts } = validateGrid();
+    if (!id) return 'Escribe el número del cartón.';
+    if (state.cartones.some(c => c.id === id && c.id !== editingId)) return `El cartón #${id} ya está en la partida.`;
+    if (invalid) return invalid === 1 ? 'Hay 1 número fuera de su columna.' : `Hay ${invalid} números fuera de su columna.`;
+    if (repeated) return 'Hay números repetidos.';
+    const rows = rowCounts.map((n, i) => (n === 5 ? null : `fila ${i + 1}: ${n}/5`)).filter(Boolean);
+    if (rows.length) return `Cada fila lleva 5 números (${rows.join(', ')}).`;
+    // 90-ball cartón: every column has at least one number.
+    const emptyCols = colCounts.map((n, c) => (n ? null : colRange(c).join('-'))).filter(Boolean);
+    if (emptyCols.length) return `Cada columna lleva al menos 1 número (${emptyCols.length === 1 ? 'vacía' : 'vacías'}: ${emptyCols.join(', ')}).`;
+    return null;
+}
+
+function updateSaveState() {
+    const problem = formProblem();
+    const hint = document.getElementById('saveHint');
+    hint.textContent = problem || '';
+    hint.dataset.show = problem ? 'true' : 'false';
+    document.getElementById('modalSave').disabled = !!problem;
+    document.getElementById('gridClear').disabled = !gridHasNumbers();
+}
+
+function clearGrid() {
+    restoredId = null;
+    formDirty = true;
+    setIdHint('');
+    buildEditGrid(null);
+    document.querySelector('#editGrid input').focus();
+}
 
 function openModal(carton) {
     editingId = carton ? carton.id : null;
+    restoredId = null;
+    formDirty = false;
+    setIdHint('');
     document.getElementById('modalTitle').textContent = carton ? `Editar #${carton.id}` : 'Nuevo cartón';
     document.getElementById('cId').value = carton ? carton.id : '';
     photoDataUrl = carton ? (carton.fotoDataUrl || null) : null;
@@ -564,6 +816,9 @@ function openModal(carton) {
 }
 
 function closeModal() {
+    // A stray tap on the backdrop or Esc shouldn't throw away 15 typed numbers.
+    if (formDirty && !confirm('¿Descartar los cambios de este cartón?')) return;
+    formDirty = false;
     document.getElementById('modalBg').dataset.open = 'false';
     editingId = null;
     photoDataUrl = null;
@@ -582,7 +837,8 @@ function renderPhotoPreview() {
     }
 }
 
-const EDIT_INPUT_CLS = 'w-full aspect-[1/1.1] bg-[var(--surface)] text-[var(--text)] border-none text-sm font-semibold text-center [font-variant-numeric:tabular-nums] p-0 focus:outline focus:outline-2 focus:outline-[var(--accent)] focus:bg-[var(--accent-soft)] data-[invalid=true]:bg-[rgba(239,68,68,0.2)]';
+// text-base (16px) or iOS Safari zooms the page when the input gets focus.
+const EDIT_INPUT_CLS = 'w-full h-10 sm:h-12 bg-[var(--surface)] text-[var(--text)] border-none text-base sm:text-xl font-semibold text-center [font-variant-numeric:tabular-nums] p-0 focus:outline focus:outline-2 focus:outline-[var(--accent)] focus:bg-[var(--accent-soft)] data-[invalid=true]:bg-[rgba(239,68,68,0.2)]';
 
 function buildEditGrid(initialFilas) {
     const grid = document.getElementById('editGrid');
@@ -599,12 +855,16 @@ function buildEditGrid(initialFilas) {
             inp.className = EDIT_INPUT_CLS;
             const v = initialFilas?.[r]?.[c];
             if (v != null) inp.value = v;
-            inp.addEventListener('input', validateGrid);
+            inp.addEventListener('input', () => {
+                restoredId = null; // hand-edited: keep it even if the id changes
+                formDirty = true;
+                updateSaveState();
+            });
             inp.addEventListener('keydown', handleGridKey);
             grid.appendChild(inp);
         }
     }
-    validateGrid();
+    updateSaveState();
 }
 
 function handleGridKey(e) {
@@ -624,79 +884,61 @@ function handleGridKey(e) {
     if (next) { next.focus(); next.select(); }
 }
 
+// Marks bad cells red and returns what's wrong; formProblem() turns it into a message.
 function validateGrid() {
-    const inputs = document.querySelectorAll('#editGrid input');
     const filas = [[], [], []];
-    let invalid = 0;
     const rowCounts = [0, 0, 0];
-    inputs.forEach(inp => {
+    const colCounts = Array(9).fill(0);
+    const seen = new Map(); // number -> first input holding it
+    let invalid = 0;
+    let repeated = 0;
+    document.querySelectorAll('#editGrid input').forEach(inp => {
         const r = +inp.dataset.r, c = +inp.dataset.c;
-        const v = inp.value.trim() === '' ? null : parseInt(inp.value, 10);
+        const v = inp.value.trim() === '' ? null : Number(inp.value);
         filas[r][c] = v;
         inp.dataset.invalid = 'false';
-        if (v != null) {
-            const [lo, hi] = colRange(c);
-            if (Number.isNaN(v) || v < lo || v > hi) {
-                inp.dataset.invalid = 'true';
-                invalid++;
-            } else {
-                rowCounts[r]++;
-            }
+        if (v == null) return;
+        const [lo, hi] = colRange(c);
+        if (!Number.isInteger(v) || v < lo || v > hi) {
+            inp.dataset.invalid = 'true';
+            invalid++;
+            return;
+        }
+        rowCounts[r]++;
+        colCounts[c]++;
+        if (seen.has(v)) {
+            inp.dataset.invalid = 'true';
+            seen.get(v).dataset.invalid = 'true';
+            repeated++;
+        } else {
+            seen.set(v, inp);
         }
     });
-    const hint = document.getElementById('editHint');
-    const wrongCount = rowCounts.some(n => n > 0 && n !== 5);
-    if (invalid > 0) {
-        hint.dataset.warn = 'true';
-        hint.textContent = `${invalid} número(s) fuera de rango. Cada columna tiene su decena.`;
-    } else if (wrongCount) {
-        hint.dataset.warn = 'true';
-        hint.textContent = `Filas: ${rowCounts.join(' / ')} · cada fila debería tener 5 números.`;
-    } else {
-        hint.dataset.warn = 'false';
-        hint.textContent = `Filas: ${rowCounts.join(' / ')} · columnas: 1-9, 10-19… 80-90.`;
-    }
-    return { filas, invalid, rowCounts };
+    document.getElementById('editHint').textContent = `Filas: ${rowCounts.join(' / ')}`;
+    return { filas, invalid, repeated, rowCounts, colCounts };
 }
 
 function saveModal() {
+    if (formProblem()) return; // Save is disabled then; this guards any other way in.
     const idVal = document.getElementById('cId').value.trim();
-    if (!idVal) {
-        toast('Falta identificador del cartón', 'warn');
-        return;
-    }
-    const { filas, invalid, rowCounts } = validateGrid();
-    if (invalid > 0) {
-        toast('Hay números fuera de rango', 'warn');
-        return;
-    }
-    const totalNums = rowCounts.reduce((a, b) => a + b, 0);
-    if (totalNums === 0) {
-        toast('Introduce los números del cartón', 'warn');
-        return;
-    }
-    if (rowCounts.some(n => n !== 0 && n !== 5) || totalNums !== 15) {
-        toast('Cada fila con números debe tener exactamente 5 (15 en total)', 'warn');
-        return;
-    }
-    const dup = state.cartones.find(c => c.id === idVal && c.id !== editingId);
-    if (dup) {
-        toast(`Ya existe un cartón #${idVal}`, 'warn');
-        return;
-    }
+    const { filas } = validateGrid();
+    const wasEditing = editingId;
 
     const payload = { id: idVal, filas };
     if (photoDataUrl) payload.fotoDataUrl = photoDataUrl;
 
+    if (editingId && editingId !== idVal) delete catalog[editingId];
+    catalog[idVal] = payload;
     if (editingId) {
         const i = state.cartones.findIndex(c => c.id === editingId);
         if (i >= 0) state.cartones[i] = payload;
     } else {
         state.cartones.push(payload);
     }
+    formDirty = false;
     closeModal();
     render();
-    toast(editingId ? `Cartón #${idVal} actualizado` : `Cartón #${idVal} añadido`, 'success');
+    toast(wasEditing ? `Cartón #${idVal} actualizado` : `Cartón #${idVal} añadido`, 'success');
 }
 
 function escapeHtml(s) {
@@ -726,6 +968,7 @@ function handlePhoto(file) {
             canvas.width = w; canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
             photoDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+            formDirty = true;
             renderPhotoPreview();
         };
         img.src = e.target.result;
@@ -737,6 +980,8 @@ document.getElementById('btnNuevoCarton').addEventListener('click', () => openMo
 document.getElementById('modalClose').addEventListener('click', closeModal);
 document.getElementById('modalCancel').addEventListener('click', closeModal);
 document.getElementById('modalSave').addEventListener('click', saveModal);
+document.getElementById('gridClear').addEventListener('click', clearGrid);
+document.getElementById('cId').addEventListener('input', handleIdInput);
 document.getElementById('modalBg').addEventListener('click', e => {
     if (e.target.id === 'modalBg') closeModal();
 });
@@ -744,6 +989,7 @@ document.getElementById('cPhoto').addEventListener('change', e => handlePhoto(e.
 document.getElementById('photoRemove').addEventListener('click', e => {
     e.preventDefault();
     photoDataUrl = null;
+    formDirty = true;
     document.getElementById('cPhoto').value = '';
     renderPhotoPreview();
 });
@@ -759,14 +1005,29 @@ menuBtn.addEventListener('click', e => {
 });
 document.addEventListener('click', () => menuPop.dataset.open = 'false');
 document.getElementById('btnNuevaPartida').addEventListener('click', () => { menuPop.dataset.open = 'false'; nuevaPartida(); });
+document.getElementById('btnEndNueva').addEventListener('click', () => nuevaPartida(true));
+
+// Safari has no install prompt to trigger from code: explain the Share-menu steps instead.
+// Hidden when already running from the home screen.
+const btnInstalar = document.getElementById('btnInstalar');
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) btnInstalar.remove();
+btnInstalar.addEventListener('click', () => {
+    menuPop.dataset.open = 'false';
+    alert(
+        'Para añadir Bingo a la pantalla de inicio:\n\n' +
+        '1. Toca el botón Compartir de Safari (el cuadrado con la flecha hacia arriba).\n' +
+        '2. Elige «Añadir a pantalla de inicio».\n\n' +
+        'Ojo: la app de la pantalla de inicio guarda sus propios cartones. Los que tengas aquí en Safari no pasan a ella.'
+    );
+});
 document.getElementById('btnLimpiarTodo').addEventListener('click', () => { menuPop.dataset.open = 'false'; limpiarTodo(); });
 
 document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape' && document.getElementById('modalBg').dataset.open === 'true') closeModal();
 });
 
 load();
-render();
+render(false);
 
 })();
 </script>
