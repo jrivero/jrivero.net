@@ -1,0 +1,242 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+	title="Analiza tus dominadas"
+	description="Sube un vídeo de tus dominadas: cuenta las repeticiones y revisa la técnica. Todo se procesa en tu navegador."
+	author="Jordi Rivero"
+>
+	<header class="mb-8 max-w-3xl">
+		<p class="text-xs text-[var(--text-tertiary)] tracking-wider uppercase mb-3">Calistenia</p>
+		<h1 class="text-3xl md:text-4xl font-bold tracking-tight">Analiza tus dominadas</h1>
+		<p class="mt-4 text-[var(--text-secondary)]">
+			Sube un vídeo y cuento tus repeticiones y reviso tres puntos de técnica en cada una.
+			El vídeo <strong>no sale de tu dispositivo</strong>: todo se procesa en tu navegador.
+		</p>
+		<ul class="mt-4 text-sm text-[var(--text-secondary)] list-disc pl-5 space-y-1">
+			<li>Graba de frente o de espaldas, con el cuerpo entero y la barra dentro del plano.</li>
+			<li>Móvil quieto, buena luz y una sola persona en el vídeo.</li>
+			<li>Modelo <strong>Rápido</strong> (6 MB) o <strong>Preciso</strong> (31 MB, más lento): se descarga la primera vez que lo usas.</li>
+		</ul>
+	</header>
+
+	<fieldset id="controls" class="flex flex-wrap items-center gap-4 disabled:opacity-50">
+		<label class="inline-block cursor-pointer rounded-lg bg-brand px-5 py-3 font-semibold text-white hover:opacity-90 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent">
+			Elegir vídeo
+			<input id="file" type="file" accept="video/*" class="sr-only" />
+		</label>
+		<div class="inline-flex rounded-lg bg-[var(--bg-elevated)] p-1 text-sm ring-1 ring-[var(--divider)]">
+			<label class="cursor-pointer rounded-md px-3 py-2 has-[:checked]:bg-brand has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent">
+				<input type="radio" name="model" value="lite" checked class="sr-only" />
+				Rápido
+			</label>
+			<label class="cursor-pointer rounded-md px-3 py-2 has-[:checked]:bg-brand has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-accent">
+				<input type="radio" name="model" value="heavy" class="sr-only" />
+				Preciso
+			</label>
+		</div>
+	</fieldset>
+	<p id="status" class="mt-3 text-sm text-[var(--text-tertiary)]" aria-live="polite"></p>
+
+	<div class="mt-6 max-w-3xl">
+		<canvas id="canvas" class="w-full rounded-lg hidden"></canvas>
+		<video id="video" class="hidden" muted playsinline></video>
+	</div>
+
+	<section id="results" class="mt-8 max-w-3xl hidden">
+		<h2 class="text-2xl font-bold tracking-tight">Resultado</h2>
+		<p id="summary" class="mt-2 text-[var(--text-secondary)]"></p>
+		<ol id="reps" class="mt-4 divide-y divide-[var(--divider)]"></ol>
+	</section>
+</BaseLayout>
+
+<script>
+	import { DrawingUtils, FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
+	import type { NormalizedLandmark } from "@mediapipe/tasks-vision";
+
+	// Keep the wasm version in sync with @mediapipe/tasks-vision in package.json.
+	const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm";
+	const model = (name: string) =>
+		`https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${name}/float16/1/pose_landmarker_${name}.task`;
+
+	// Reps are counted on shoulder height: how far the shoulders hang below the hands, as a
+	// fraction of the deepest hang seen. It is a clean signal for any grip or camera angle,
+	// unlike the elbow angle, which the detector sometimes misreads for a frame or two.
+	const TOP = 0.4;
+	const BOTTOM = 0.75;
+	// Analyse at a fixed rate instead of during playback: slow devices dropped frames and missed
+	// the short hang between reps (~0.3 s), undercounting.
+	const STEP = 1 / 15;
+	// Straightest arm while hanging: the lite model reads straight arms at ~155-180°, bent ones
+	// (half reps) at ~120-135°.
+	const FULL_HANG = 150;
+	const MAX_SWING = 0.35; // hip sideways travel, as a fraction of torso length
+
+	const fileInput = document.getElementById("file") as HTMLInputElement;
+	const statusEl = document.getElementById("status") as HTMLElement;
+	const canvas = document.getElementById("canvas") as HTMLCanvasElement;
+	const video = document.getElementById("video") as HTMLVideoElement;
+	const results = document.getElementById("results") as HTMLElement;
+	const summary = document.getElementById("summary") as HTMLElement;
+	const repsList = document.getElementById("reps") as HTMLElement;
+	const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+	const draw = new DrawingUtils(ctx);
+
+	const controls = document.getElementById("controls") as HTMLFieldSetElement;
+	// One instance per model, so switching back and forth doesn't download again.
+	const landmarkers: Record<string, Promise<PoseLandmarker>> = {};
+
+	type Rep = { chinOverBar: boolean; fullHang: boolean; noSwing: boolean };
+	let reps: Rep[] = [];
+	let up = false;
+	let hangGap = 0;
+	// Extremes seen since the last completed rep.
+	let win = { hangElbow: 0, minChinGap: Infinity, minHipX: Infinity, maxHipX: -Infinity, torso: 0 };
+
+	function resetWindow() {
+		win = { hangElbow: 0, minChinGap: Infinity, minHipX: Infinity, maxHipX: -Infinity, torso: 0 };
+	}
+
+	function angle(a: NormalizedLandmark, b: NormalizedLandmark, c: NormalizedLandmark) {
+		const ab = Math.atan2(a.y - b.y, a.x - b.x);
+		const cb = Math.atan2(c.y - b.y, c.x - b.x);
+		const deg = Math.abs(((ab - cb) * 180) / Math.PI);
+		return deg > 180 ? 360 - deg : deg;
+	}
+
+	function elbowAngle(lm: NormalizedLandmark[]) {
+		const sides = [
+			[11, 13, 15],
+			[12, 14, 16],
+		].filter((s) => s.every((i) => (lm[i].visibility ?? 1) > 0.5));
+		// The straighter arm: in 2D one arm often reads bent from the camera angle alone.
+		return Math.max(0, ...sides.map(([a, b, c]) => angle(lm[a], lm[b], lm[c])));
+	}
+
+	function track(lm: NormalizedLandmark[]) {
+		const wristY = (lm[15].y + lm[16].y) / 2;
+		const gap = (lm[11].y + lm[12].y) / 2 - wristY;
+		const hipX = (lm[23].x + lm[24].x) / 2;
+		const torso = Math.hypot(
+			(lm[11].x + lm[12].x) / 2 - hipX,
+			(lm[11].y + lm[12].y) / 2 - (lm[23].y + lm[24].y) / 2,
+		);
+
+		hangGap = Math.max(hangGap, gap);
+		// Max over the whole hang, not one frame: single-frame elbow reads are noisy.
+		if (gap > hangGap * BOTTOM) win.hangElbow = Math.max(win.hangElbow, elbowAngle(lm));
+		win.minChinGap = Math.min(win.minChinGap, lm[0].y - wristY);
+		win.minHipX = Math.min(win.minHipX, hipX);
+		win.maxHipX = Math.max(win.maxHipX, hipX);
+		win.torso = Math.max(win.torso, torso);
+
+		if (!up && gap < hangGap * TOP) up = true;
+		else if (up && gap > hangGap * BOTTOM) {
+			up = false;
+			reps.push({
+				// ponytail: nose vs wrist line approximates "chin over bar"; good enough without a bar detector.
+				chinOverBar: win.minChinGap < 0,
+				fullHang: win.hangElbow > FULL_HANG,
+				noSwing: (win.maxHipX - win.minHipX) / (win.torso || 1) < MAX_SWING,
+			});
+			resetWindow();
+		}
+	}
+
+	function render(lm: NormalizedLandmark[] | undefined) {
+		ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+		if (lm) {
+			const barY = ((lm[15].y + lm[16].y) / 2) * canvas.height;
+			ctx.strokeStyle = "rgba(163, 230, 53, 0.6)";
+			ctx.lineWidth = 2;
+			ctx.beginPath();
+			ctx.moveTo(0, barY);
+			ctx.lineTo(canvas.width, barY);
+			ctx.stroke();
+			draw.drawConnectors(lm, PoseLandmarker.POSE_CONNECTIONS, { color: "#ffffff", lineWidth: 3 });
+			draw.drawLandmarks(lm, { color: "#6366f1", radius: 3 });
+		}
+		const size = Math.round(canvas.height / 12);
+		ctx.font = `bold ${size}px sans-serif`;
+		ctx.fillStyle = "#ffffff";
+		ctx.strokeStyle = "#000000";
+		ctx.lineWidth = size / 10;
+		const text = `${reps.length} reps`;
+		ctx.strokeText(text, size / 2, size * 1.3);
+		ctx.fillText(text, size / 2, size * 1.3);
+	}
+
+	async function analyse(model: PoseLandmarker) {
+		for (let t = 0; t < video.duration; t += STEP) {
+			video.currentTime = t;
+			await new Promise((r) => video.addEventListener("seeked", r, { once: true }));
+			const lm = model.detectForVideo(video, performance.now()).landmarks[0];
+			if (lm) track(lm);
+			render(lm);
+			statusEl.textContent = `Analizando… ${Math.round((t / video.duration) * 100)} %`;
+		}
+		showResults();
+	}
+
+	function showResults() {
+		const checks = reps.flatMap((r) => [r.chinOverBar, r.fullHang, r.noSwing]);
+		const score = checks.length ? Math.round((checks.filter(Boolean).length / checks.length) * 100) : 0;
+		summary.textContent = reps.length
+			? `${reps.length} repeticiones · técnica ${score}/100`
+			: "No he detectado ninguna repetición. Prueba a grabar con el cuerpo entero en el plano.";
+		const mark = (ok: boolean, yes: string, no: string) => `<li>${ok ? "✅" : "❌"} ${ok ? yes : no}</li>`;
+		repsList.innerHTML = reps
+			.map(
+				(r, i) => `<li class="py-4"><p class="font-semibold">Repetición ${i + 1}</p>
+				<ul class="mt-1 text-sm text-[var(--text-secondary)] space-y-1">
+				${mark(r.chinOverBar, "Barbilla sobre la barra", "No llegas con la barbilla a la barra")}
+				${mark(r.fullHang, "Empiezas con los brazos estirados", "No bajas del todo: estira los brazos abajo")}
+				${mark(r.noSwing, "Sin balanceo", "Demasiado balanceo: controla el cuerpo")}
+				</ul></li>`,
+			)
+			.join("");
+		results.classList.remove("hidden");
+		statusEl.textContent = "Listo. Puedes elegir otro vídeo.";
+	}
+
+	async function run() {
+		const file = fileInput.files?.[0];
+		if (!file) return;
+		const name = (document.querySelector('input[name="model"]:checked') as HTMLInputElement).value;
+		controls.disabled = true;
+		results.classList.add("hidden");
+		reps = [];
+		up = false;
+		hangGap = 0;
+		resetWindow();
+
+		try {
+			statusEl.textContent = "Cargando el modelo…";
+			landmarkers[name] ??= FilesetResolver.forVisionTasks(WASM).then((vision) =>
+				PoseLandmarker.createFromOptions(vision, {
+					baseOptions: { modelAssetPath: model(name), delegate: "GPU" },
+					runningMode: "VIDEO",
+					numPoses: 1,
+				}),
+			);
+			const landmarker = await landmarkers[name];
+
+			URL.revokeObjectURL(video.src);
+			video.src = URL.createObjectURL(file);
+			await new Promise((r) => video.addEventListener("loadeddata", r, { once: true }));
+			canvas.width = video.videoWidth;
+			canvas.height = video.videoHeight;
+			canvas.classList.remove("hidden");
+			await analyse(landmarker);
+		} catch {
+			delete landmarkers[name]; // let the next attempt download again
+			statusEl.textContent = "Algo ha fallado al cargar o analizar. Revisa la conexión y vuelve a intentarlo.";
+		} finally {
+			controls.disabled = false;
+		}
+	}
+
+	// Switching model re-analyses the same video, to compare both.
+	controls.addEventListener("change", run);
+</script>
