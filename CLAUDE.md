@@ -40,7 +40,7 @@ Personal website and blog of Jordi Rivero (jrivero.net), in Spanish. Built with 
 
 ## Commands
 
-Package manager is **bun** (pinned to `bun@1.3.14`).
+Package manager is **bun** (pinned to `bun@1.4.5`).
 
 - `bun run dev` — start the dev server
 - `bun run build` — production build (`astro build`)

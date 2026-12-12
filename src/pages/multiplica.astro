@@ -60,18 +60,18 @@
             const avgTimeEl = document.getElementById("avgTime");
 
             // --- ESTADO DEL JUEGO ---
-            let questions = [];
-            let currentQuestion;
+            const questions = [];
+            let currentQuestion: { question: string; answer: number };
             let correctAnswers = 0;
             let lives = GAME_CONFIG.LIVES_INITIAL;
-            let timer;
-            let questionStartTime;
+            let timer: ReturnType<typeof setInterval>;
+            let questionStartTime: number;
             let totalCorrectResponseTime = 0;
             
             // --- GENERACIÓN DE PREGUNTAS ---
             for (let i = GAME_CONFIG.MIN_NUMBER; i <= GAME_CONFIG.MAX_NUMBER; i++) {
                 for (let j = i; j <= GAME_CONFIG.MAX_NUMBER; j++) {
-                    let questionText;
+                    let questionText: string;
                     if (i !== j && Math.random() > 0.5) {
                         questionText = `${j} x ${i}`;
                     } else {
@@ -83,8 +83,8 @@
 
             // --- FUNCIONES PRINCIPALES ---
             function updateScoreboard() {
-                correctCountEl.innerText = correctAnswers;
-                remainingCountEl.innerText = questions.length;
+                correctCountEl.textContent = correctAnswers;
+                remainingCountEl.textContent = questions.length;
                 
                 livesContainerEl.innerHTML = "";
                 for (let i = 0; i < lives; i++) {
@@ -93,26 +93,26 @@
 
                 if (correctAnswers > 0) {
                     const averageTimeInSeconds = (totalCorrectResponseTime / correctAnswers / 1000).toFixed(1);
-                    avgTimeEl.innerText = `(~${averageTimeInSeconds}s)`;
+                    avgTimeEl.textContent = `(~${averageTimeInSeconds}s)`;
                 }
             }
 
             function resetTimer() {
                 clearInterval(timer);
-                let totalTime = GAME_CONFIG.TIME_LIMIT_SECONDS * 1000;
+                const totalTime = GAME_CONFIG.TIME_LIMIT_SECONDS * 1000;
                 let timePassed = 0;
                 const updateInterval = 50;
 
                 timerBarEl.style.width = '100%';
                 timer = setInterval(() => {
                     timePassed += updateInterval;
-                    let percentRemaining = Math.max(0, 100 - (timePassed / totalTime) * 100);
+                    const percentRemaining = Math.max(0, 100 - (timePassed / totalTime) * 100);
                     timerBarEl.style.width = `${percentRemaining}%`;
                     
                     if (timePassed >= totalTime) {
                         clearInterval(timer);
                         lives--;
-                        messageEl.innerText = "¡Tiempo agotado!";
+                        messageEl.textContent = "¡Tiempo agotado!";
                         updateScoreboard();
                         highlightAnswers(null);
                         scheduleNextQuestion();
@@ -125,7 +125,7 @@
                 options.add(correctAnswer);
                 while (options.size < 3) {
                     const randomFactor = Math.floor(Math.random() * 5) + 1;
-                    let wrongAnswer = correctAnswer + (Math.random() > 0.5 ? randomFactor : -randomFactor);
+                    const wrongAnswer = correctAnswer + (Math.random() > 0.5 ? randomFactor : -randomFactor);
                     if (wrongAnswer > 0 && wrongAnswer !== correctAnswer) {
                         options.add(wrongAnswer);
                     }
@@ -137,7 +137,7 @@
                 optionsEl.innerHTML = "";
                 options.forEach((option) => {
                     const button = document.createElement("button");
-                    button.innerText = option;
+                    button.textContent = option;
                     button.className = "w-1/3 p-4 bg-blue-500 text-white text-lg rounded hover:bg-blue-600";
                     button.onclick = () => selectAnswer(option);
                     optionsEl.appendChild(button);
@@ -146,8 +146,8 @@
 
             function highlightAnswers(selectedAnswer) {
                 const buttons = optionsEl.getElementsByTagName("button");
-                for (let button of buttons) {
-                    const buttonValue = parseInt(button.innerText);
+                for (const button of buttons) {
+                    const buttonValue = parseInt(button.textContent);
                     button.disabled = true;
                     if (buttonValue === currentQuestion.answer) {
                         button.className = "w-1/3 p-4 bg-green-500 text-white text-lg rounded";
@@ -173,8 +173,8 @@
 
                 const randomIndex = Math.floor(Math.random() * questions.length);
                 currentQuestion = questions[randomIndex];
-                questionEl.innerText = currentQuestion.question;
-                messageEl.innerText = "";
+                questionEl.textContent = currentQuestion.question;
+                messageEl.textContent = "";
                 
                 const options = generateOptions(currentQuestion.answer);
                 displayOptions(options);
@@ -194,12 +194,12 @@
                 if (selectedAnswer === currentQuestion.answer) {
                     correctAnswers++;
                     totalCorrectResponseTime += responseTime;
-                    messageEl.innerText = "¡Correcto!";
+                    messageEl.textContent = "¡Correcto!";
                     showConfetti();
                     questions.splice(questions.indexOf(currentQuestion), 1);
                 } else {
                     lives--;
-                    messageEl.innerText = "Incorrecto...";
+                    messageEl.textContent = "Incorrecto...";
                 }
                 
                 updateScoreboard();

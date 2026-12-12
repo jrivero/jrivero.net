@@ -128,6 +128,7 @@ import "@/styles/global.css";
                     </div>
                     <div class="flex items-center gap-3">
                         <button
+                            type="button"
                             id="shareBtn"
                             class="text-sm font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-4 py-2 rounded-xl transition flex items-center gap-2 cursor-pointer"
                         >
@@ -173,6 +174,7 @@ import "@/styles/global.css";
                             <!-- Localización -->
                             <div class="space-y-3">
                                 <label
+                                    for="locationSelect"
                                     class="block text-sm font-semibold text-slate-700"
                                 >
                                     ¿Dónde vas a comprar?
@@ -228,6 +230,7 @@ import "@/styles/global.css";
                             <div class="space-y-4">
                                 <div class="flex justify-between items-end">
                                     <label
+                                        for="propertyPrice"
                                         class="block text-sm font-semibold text-slate-700"
                                         >Precio del Inmueble</label
                                     >
@@ -264,6 +267,7 @@ import "@/styles/global.css";
                             <div class="space-y-4">
                                 <div class="flex justify-between items-end">
                                     <label
+                                        for="downPaymentPercent"
                                         class="block text-sm font-semibold text-slate-700"
                                         >Ahorro Aportado</label
                                     >
@@ -330,6 +334,7 @@ import "@/styles/global.css";
                             <div class="grid grid-cols-2 gap-6">
                                 <div class="space-y-3">
                                     <label
+                                        for="loanTerm"
                                         class="block text-sm font-semibold text-slate-700"
                                         >Plazo (Años)</label
                                     >
@@ -353,6 +358,7 @@ import "@/styles/global.css";
                                 </div>
                                 <div class="space-y-3">
                                     <label
+                                        for="interestRate"
                                         class="block text-sm font-semibold text-slate-700"
                                         >Interés (%)</label
                                     >
@@ -528,6 +534,7 @@ import "@/styles/global.css";
                         class="bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden"
                     >
                         <button
+                            type="button"
                             id="toggleTableBtn"
                             class="w-full flex justify-between items-center p-6 bg-white hover:bg-slate-50 transition cursor-pointer group"
                         >
@@ -731,8 +738,6 @@ import "@/styles/global.css";
                 const registry = 300 + price * 0.0002;
                 const gestoria = 300;
 
-                console.log(notary, registry, gestoria, itp);
-
                 return {
                     itp,
                     notary,
@@ -775,7 +780,7 @@ import "@/styles/global.css";
                 } else {
                     monthlyPayment =
                         (mortgageAmount * monthlyRate) /
-                        (1 - Math.pow(1 + monthlyRate, -totalMonths));
+                        (1 - (1 + monthlyRate) ** -totalMonths);
                 }
 
                 const totalPayment = monthlyPayment * totalMonths;
@@ -794,8 +799,6 @@ import "@/styles/global.css";
                 });
 
                 updateChart(
-                    price,
-                    expenses.total,
                     mortgageAmount,
                     totalInterest,
                     downPayment,
@@ -828,7 +831,7 @@ import "@/styles/global.css";
                 els.mortgageAmount.textContent = formatCurrency(
                     data.mortgageAmount,
                 );
-                els.ltv.textContent = data.ltv.toFixed(1) + "%";
+                els.ltv.textContent = `${data.ltv.toFixed(1)}%`;
 
                 els.priceSummary.textContent = formatCurrency(data.price);
                 els.expensesSummary.textContent = formatCurrency(
@@ -851,15 +854,11 @@ import "@/styles/global.css";
             // --- Gráficos ---
 
             /**
-             * @param {number} price
-             * @param {number} expenses
              * @param {number} mortgage
              * @param {number} interest
              * @param {number} downPayment
              */
             function updateChart(
-                price,
-                expenses,
                 mortgage,
                 interest,
                 downPayment,
@@ -963,7 +962,7 @@ import "@/styles/global.css";
             ) {
                 els.tableBody.innerHTML = "";
                 let balance = principal;
-                let fragment = document.createDocumentFragment();
+                const fragment = document.createDocumentFragment();
 
                 for (let i = 1; i <= totalMonths; i++) {
                     const interestPayment = balance * monthlyRate;
@@ -1053,6 +1052,7 @@ import "@/styles/global.css";
                         }
                     })
                     .catch((err) => {
+                        // biome-ignore lint/suspicious/noConsole: genuine clipboard error reporting
                         console.error("Failed to copy: ", err);
                     });
             }

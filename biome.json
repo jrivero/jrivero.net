@@ -1,9 +1,9 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.3.11/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "style": {
         "noNonNullAssertion": "off",
         "noUselessElse": "off",
@@ -20,7 +20,8 @@
         "useDefaultSwitchClause": "off",
         "useCollapsedElseIf": "off",
         "useConsistentObjectDefinitions": "off",
-        "noMagicNumbers": "off"
+        "noMagicNumbers": "off",
+        "noDescendingSpecificity": "off"
       },
       "suspicious": {
         "noConsole": "warn",
@@ -35,20 +36,20 @@
         "noTsIgnore": "off",
         "useIterableCallbackReturn": "off",
         "noUnknownAtRules": "off",
-        "noAlert": "off"
+        "noAlert": "off",
+        "noShadow": "off",
+        "noUnnecessaryConditions": "off"
       },
       "complexity": {
         "noForEach": "off",
         "useSimplifiedLogicExpression": "off",
         "noExcessiveCognitiveComplexity": "off",
-        "useArrowFunction": "off"
+        "useArrowFunction": "off",
+        "noUselessUndefined": "off",
+        "useMaxParams": "off"
       },
       "nursery": {
-        "useSortedClasses": "off",
-        "noShadow": "off",
-        "noUselessUndefined": "off",
-        "useMaxParams": "off",
-        "noUnnecessaryConditions": "off"
+        "useTailwindSortedClasses": "off"
       },
       "performance": {
         "useTopLevelRegex": "off",
@@ -111,5 +112,13 @@
         }
       }
     }
-  ]
+  ],
+  "html": {
+    "experimentalFullSupportEnabled": true
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  }
 }

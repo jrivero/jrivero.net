@@ -70,12 +70,12 @@ import "@/styles/global.css";
 <div class="mx-auto max-w-[720px] px-3">
     <header class="sticky top-0 z-50 flex items-center gap-2 -mx-3 px-3 pt-[calc(env(safe-area-inset-top)+10px)] pb-2.5 mb-2 border-b border-[var(--border)] backdrop-blur-md" style="background: color-mix(in srgb, var(--bg) 92%, transparent);">
         <h1 class="flex-1 m-0 text-lg font-bold tracking-tight normal-case">Bingo<span class="text-[var(--accent)]">.</span></h1>
-        <button class="rounded-md! border-none bg-[var(--accent)] text-white px-3.5 py-2 text-sm font-semibold cursor-pointer min-h-[38px] transition-transform active:scale-[0.96]" id="btnNuevoCarton" aria-label="Añadir cartón">+ Cartón</button>
+        <button type="button" class="rounded-md! border-none bg-[var(--accent)] text-white px-3.5 py-2 text-sm font-semibold cursor-pointer min-h-[38px] transition-transform active:scale-[0.96]" id="btnNuevoCarton" aria-label="Añadir cartón">+ Cartón</button>
         <div class="relative">
-            <button class="rounded-md! border-none bg-[var(--surface-2)] text-[var(--text)] w-[38px] h-[38px] inline-flex items-center justify-center text-lg cursor-pointer active:scale-[0.96] transition-transform" id="btnMenu" aria-label="Menú">⋯</button>
+            <button type="button" class="rounded-md! border-none bg-[var(--surface-2)] text-[var(--text)] w-[38px] h-[38px] inline-flex items-center justify-center text-lg cursor-pointer active:scale-[0.96] transition-transform" id="btnMenu" aria-label="Menú">⋯</button>
             <div class="hidden absolute top-full right-0 mt-1 bg-[var(--surface)] border border-[var(--border)] rounded-md! p-1 min-w-[180px] z-[60] shadow-[var(--shadow)] data-[open=true]:block" id="menuPop">
-                <button class="block w-full bg-transparent border-none text-[var(--text)] text-left px-3 py-2.5 text-sm cursor-pointer rounded-sm! font-[inherit] active:bg-[var(--surface-2)]" id="btnNuevaPartida">Nueva partida</button>
-                <button class="block w-full bg-transparent border-none text-[var(--danger)] text-left px-3 py-2.5 text-sm cursor-pointer rounded-sm! font-[inherit] active:bg-[var(--surface-2)]" id="btnLimpiarTodo">Borrar todo</button>
+                <button type="button" class="block w-full bg-transparent border-none text-[var(--text)] text-left px-3 py-2.5 text-sm cursor-pointer rounded-sm! font-[inherit] active:bg-[var(--surface-2)]" id="btnNuevaPartida">Nueva partida</button>
+                <button type="button" class="block w-full bg-transparent border-none text-[var(--danger)] text-left px-3 py-2.5 text-sm cursor-pointer rounded-sm! font-[inherit] active:bg-[var(--surface-2)]" id="btnLimpiarTodo">Borrar todo</button>
             </div>
         </div>
     </header>
@@ -95,7 +95,7 @@ import "@/styles/global.css";
     <section class="flex flex-col gap-2" id="cartones"></section>
 </div>
 
-<button class="hidden fixed right-4 bottom-[calc(20px+env(safe-area-inset-bottom))] z-30 rounded-full! border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] px-4 py-2.5 text-sm font-semibold cursor-pointer items-center gap-1.5 shadow-[var(--shadow)] active:scale-[0.95] transition-transform data-[show=true]:inline-flex" id="fabUndo">↶ Deshacer último</button>
+<button type="button" class="hidden fixed right-4 bottom-[calc(20px+env(safe-area-inset-bottom))] z-30 rounded-full! border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] px-4 py-2.5 text-sm font-semibold cursor-pointer items-center gap-1.5 shadow-[var(--shadow)] active:scale-[0.95] transition-transform data-[show=true]:inline-flex" id="fabUndo">↶ Deshacer último</button>
 
 <div class="fixed bottom-[calc(20px+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[200] flex flex-col gap-2 items-center pointer-events-none w-[calc(100%-24px)] max-w-[440px]" id="toastStack"></div>
 
@@ -103,7 +103,7 @@ import "@/styles/global.css";
     <div class="bg-[var(--bg)] w-full max-w-[720px] max-h-[92vh] sm:max-h-[86vh] rounded-t-2xl! sm:rounded-2xl! p-3.5 pb-[calc(14px+env(safe-area-inset-bottom))] overflow-y-auto translate-y-full transition-transform duration-[250ms] border-t border-[var(--border)] [[data-open=true]_&]:translate-y-0" role="dialog" aria-modal="true" id="modalCard">
         <div class="flex items-center mb-3">
             <h2 class="m-0 text-lg flex-1 normal-case font-bold" id="modalTitle">Nuevo cartón</h2>
-            <button class="rounded-md! border-none bg-transparent text-[var(--muted)] w-[38px] h-[38px] inline-flex items-center justify-center text-lg cursor-pointer active:scale-[0.96] transition-transform" id="modalClose" aria-label="Cerrar">✕</button>
+            <button type="button" class="rounded-md! border-none bg-transparent text-[var(--muted)] w-[38px] h-[38px] inline-flex items-center justify-center text-lg cursor-pointer active:scale-[0.96] transition-transform" id="modalClose" aria-label="Cerrar">✕</button>
         </div>
 
         <div class="mb-3">
@@ -112,32 +112,33 @@ import "@/styles/global.css";
         </div>
 
         <div class="mb-3">
-            <label class="block text-xs text-[var(--muted)] mb-1 uppercase tracking-wider">Foto del cartón (opcional)</label>
+            <div class="block text-xs text-[var(--muted)] mb-1 uppercase tracking-wider">Foto del cartón (opcional)</div>
             <label class="block border border-dashed border-[var(--border)] rounded-lg! p-4 text-center text-[var(--muted)] text-sm cursor-pointer bg-[var(--surface)]" id="photoDrop">
                 <input type="file" id="cPhoto" accept="image/*" capture="environment" class="hidden">
                 <span id="photoLabel">📷 Tocar para hacer foto o subir imagen</span>
             </label>
             <div class="hidden relative mt-2 data-[show=true]:block" id="photoWrap">
                 <img class="w-full max-h-[280px] object-contain rounded-lg! bg-[var(--surface)] block" id="photoPreview" alt="">
-                <button class="absolute top-1.5 right-1.5 bg-black/60 text-white border-none rounded-full! w-[30px] h-[30px] text-base cursor-pointer" id="photoRemove" aria-label="Quitar foto">✕</button>
+                <button type="button" class="absolute top-1.5 right-1.5 bg-black/60 text-white border-none rounded-full! w-[30px] h-[30px] text-base cursor-pointer" id="photoRemove" aria-label="Quitar foto">✕</button>
             </div>
         </div>
 
         <div class="mb-3">
-            <label class="block text-xs text-[var(--muted)] mb-1 uppercase tracking-wider">Números (3 filas × 9 columnas, dejar vacío los huecos)</label>
+            <div class="block text-xs text-[var(--muted)] mb-1 uppercase tracking-wider">Números (3 filas × 9 columnas, dejar vacío los huecos)</div>
             <div class="grid grid-cols-9 gap-[3px] bg-[var(--border)] p-0.5 rounded-md!" id="editGrid"></div>
             <div class="text-xs text-[var(--muted)] mt-1 data-[warn=true]:text-[var(--warn)]" id="editHint">Cada fila debe tener 5 números. Columnas: 1-9, 10-19, 20-29… 80-90.</div>
         </div>
 
         <div class="flex gap-2 mt-4 sticky bottom-0 bg-[var(--bg)] pt-2">
-            <button class="flex-1 rounded-md! border-none bg-[var(--surface-2)] text-[var(--text)] px-3.5 py-2 text-sm font-semibold cursor-pointer min-h-[38px] active:scale-[0.96] transition-transform" id="modalCancel">Cancelar</button>
-            <button class="flex-1 rounded-md! border-none bg-[var(--accent)] text-white px-3.5 py-2 text-sm font-semibold cursor-pointer min-h-[38px] active:scale-[0.96] transition-transform" id="modalSave">Guardar</button>
+            <button type="button" class="flex-1 rounded-md! border-none bg-[var(--surface-2)] text-[var(--text)] px-3.5 py-2 text-sm font-semibold cursor-pointer min-h-[38px] active:scale-[0.96] transition-transform" id="modalCancel">Cancelar</button>
+            <button type="button" class="flex-1 rounded-md! border-none bg-[var(--accent)] text-white px-3.5 py-2 text-sm font-semibold cursor-pointer min-h-[38px] active:scale-[0.96] transition-transform" id="modalSave">Guardar</button>
         </div>
     </div>
 </div>
 
 <script is:inline>
 (function() {
+// biome-ignore lint/suspicious/noRedundantUseStrict: is:inline is a classic script, so this directive is not redundant
 'use strict';
 
 const STORAGE_KEY = 'bingoState.v1';
@@ -179,7 +180,7 @@ function load() {
                 return;
             }
         }
-    } catch (e) {}
+    } catch {}
     state.cartones = SEED.map(c => ({...c}));
 }
 
@@ -191,7 +192,7 @@ function save() {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             quotaWarned = false;
-        } catch (e) {
+        } catch {
             if (!quotaWarned) {
                 quotaWarned = true;
                 toast('No se puede guardar (cuota llena). Quita fotos.', 'warn');
@@ -270,7 +271,7 @@ function detectAvisos() {
 }
 
 function vibrate(pattern) {
-    if (navigator.vibrate) try { navigator.vibrate(pattern); } catch (e) {}
+    if (navigator.vibrate) try { navigator.vibrate(pattern); } catch {}
 }
 
 const TOAST_BASE = 'bingo-toast pointer-events-auto text-center w-full font-semibold border rounded-lg! shadow-[var(--shadow)]';
@@ -283,7 +284,7 @@ const TOAST_VARIANT = {
 
 function toast(msg, type) {
     const el = document.createElement('div');
-    el.className = TOAST_BASE + ' ' + (TOAST_VARIANT[type || ''] || TOAST_VARIANT['']);
+    el.className = `${TOAST_BASE} ${TOAST_VARIANT[type || ''] || TOAST_VARIANT['']}`;
     el.textContent = msg;
     document.getElementById('toastStack').appendChild(el);
     setTimeout(() => el.remove(), 3700);
@@ -337,7 +338,7 @@ function renderBombo() {
         const b = document.createElement('button');
         const marked = salidosSet.has(i);
         const inCart = inCartones.has(i);
-        let variant;
+        let variant = '';
         let extra = '';
         if (marked) {
             variant = (showSignal && !inCart) ? BALL_MARKED_OUT : BALL_MARKED_IN;
@@ -351,7 +352,7 @@ function renderBombo() {
         } else {
             variant = inCart ? BALL_IDLE_IN : BALL_IDLE_OUT;
         }
-        b.className = BALL_BASE + ' ' + variant + extra + (i === lastN ? ' bingo-ball-last' : '');
+        b.className = `${BALL_BASE} ${variant}${extra}${i === lastN ? ' bingo-ball-last' : ''}`;
         b.textContent = i;
         b.addEventListener('click', () => toggleNumero(i));
         bombo.appendChild(b);
@@ -445,8 +446,8 @@ function renderCartones() {
     enriched.forEach(({ c, s }) => {
         const card = document.createElement('article');
         let cls = CARTON_BASE;
-        if (s.lineasCompletas === 3) cls += ' ' + CARTON_BINGO;
-        else if (s.faltaBingo <= 1 || (s.lineasCompletas === 0 && s.minFaltaLinea <= 1)) cls += ' ' + CARTON_NEAR;
+        if (s.lineasCompletas === 3) cls += ` ${CARTON_BINGO}`;
+        else if (s.faltaBingo <= 1 || (s.lineasCompletas === 0 && s.minFaltaLinea <= 1)) cls += ` ${CARTON_NEAR}`;
         card.className = cls;
 
         let badge = '';
@@ -454,7 +455,7 @@ function renderCartones() {
         else if (s.faltaBingo === 1) badge = `<span class="${BADGE_BASE} bg-[var(--warn)] text-black">1 a bingo</span>`;
         else if (s.lineasCompletas === 0 && s.minFaltaLinea === 1) badge = `<span class="${BADGE_BASE} bg-[var(--accent-soft)] text-[var(--accent)]">1 a línea</span>`;
 
-        let statusTxt;
+        let statusTxt = '';
         if (s.lineasCompletas === 3) statusTxt = `${s.marcados}/${s.total} · cartón completo`;
         else if (s.lineasCompletas >= 1) statusTxt = `${s.marcados}/${s.total} · ${s.lineasCompletas} línea${s.lineasCompletas !== 1 ? 's' : ''} · falta ${s.faltaBingo} para bingo`;
         else statusTxt = `${s.marcados}/${s.total} · falta ${s.minFaltaLinea} para línea`;
@@ -597,7 +598,7 @@ function buildEditGrid(initialFilas) {
             inp.dataset.r = r;
             inp.dataset.c = c;
             inp.className = EDIT_INPUT_CLS;
-            const v = initialFilas && initialFilas[r] && initialFilas[r][c];
+            const v = initialFilas?.[r]?.[c];
             if (v != null) inp.value = v;
             inp.addEventListener('input', validateGrid);
             inp.addEventListener('keydown', handleGridKey);
@@ -628,7 +629,7 @@ function validateGrid() {
     const inputs = document.querySelectorAll('#editGrid input');
     const filas = [[], [], []];
     let invalid = 0;
-    let rowCounts = [0, 0, 0];
+    const rowCounts = [0, 0, 0];
     inputs.forEach(inp => {
         const r = +inp.dataset.r, c = +inp.dataset.c;
         const v = inp.value.trim() === '' ? null : parseInt(inp.value, 10);
@@ -636,7 +637,7 @@ function validateGrid() {
         inp.dataset.invalid = 'false';
         if (v != null) {
             const [lo, hi] = colRange(c);
-            if (isNaN(v) || v < lo || v > hi) {
+            if (Number.isNaN(v) || v < lo || v > hi) {
                 inp.dataset.invalid = 'true';
                 invalid++;
             } else {
