@@ -1,0 +1,63 @@
+---
+import { type CollectionEntry, getCollection } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { formatDate, readingTime } from "@/lib/posts";
+
+interface Props {
+  entry: CollectionEntry<"calistenia">;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+
+// The next three entries in title order, wrapping around, so every article links onward.
+const all = (await getCollection("calistenia")).sort((a, b) => a.data.title.localeCompare(b.data.title, "es"));
+const i = all.findIndex((e) => e.id === entry.id);
+const related = [1, 2, 3].map((n) => all[(i + n) % all.length]).filter((e) => e.id !== entry.id);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  author={data.author}
+  type="article"
+  publishedTime={data.pubDate}
+>
+  <div class="mx-auto max-w-[68ch]">
+    <a href="/calistenia/" class="text-sm text-[var(--text-tertiary)] hover:text-[var(--text-primary)]">← Calistenia</a>
+
+    <p class="mt-6 flex flex-wrap items-center gap-x-2 text-sm text-[var(--text-tertiary)]">
+      <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{readingTime(entry.body)} min de lectura</span>
+    </p>
+
+    <h1 class="mt-3 text-3xl md:text-4xl">{data.title}</h1>
+
+    <article class="calistenia-article mt-10">
+      <slot />
+    </article>
+  </div>
+
+  {
+    related.length > 0 && (
+      <section class="mt-16">
+        <h2 class="text-lg font-semibold tracking-tight text-[var(--text-primary)]">Sigue leyendo</h2>
+        <ul class="mt-6 grid gap-4 md:grid-cols-3">
+          {related.map((e) => (
+            <li>
+              <a href={`/calistenia/${e.id}/`} class="glow-card block h-full p-5 no-underline">
+                <h3 class="text-base font-semibold leading-snug text-[var(--text-primary)]">{e.data.title}</h3>
+                {e.data.description && (
+                  <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {e.data.description}
+                  </p>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</BaseLayout>

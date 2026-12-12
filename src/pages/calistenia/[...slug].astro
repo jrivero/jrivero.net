@@ -1,8 +1,6 @@
 ---
-import BaseLayoutMarkdown from "@/layouts/BaseLayoutMarkdown.astro";
+import CalisteniaLayout from "@/layouts/CalisteniaLayout.astro";
 import { getCollection, render } from "astro:content";
-
-export const prerender = true;
 
 export async function getStaticPaths() {
   const calisteniaEntries = await getCollection("calistenia");
@@ -16,6 +14,6 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<BaseLayoutMarkdown frontmatter={entry.data}>
+<CalisteniaLayout entry={entry}>
   <Content />
-</BaseLayoutMarkdown>
+</CalisteniaLayout>

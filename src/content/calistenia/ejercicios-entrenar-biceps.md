@@ -1,13 +1,8 @@
 ---
-layout: '@/layouts/BaseLayoutMarkdown.astro'
 title: 'Ejercicios para entrenar biceps en calistenia'
 description: 'La calistenia puede ser una excelente manera de entrenar los bíceps utilizando tu propio peso corporal.'
-author: Jordi Rivero
+pubDate: 2023-08-11
 ---
-
-# [Calistenia](/calistenia/)
-
-## Ejercicios para entrenar biceps
 
 La calistenia puede ser una excelente manera de entrenar los bíceps utilizando tu propio peso corporal. Aquí tienes algunos ejercicios efectivos:
 

@@ -1,13 +1,8 @@
 ---
-layout: '@/layouts/BaseLayoutMarkdown.astro'
 title: 'Ejercicios para entrenar abdomen en calistenia'
 description: 'Entrenar el abdomen (core) con calistenia es posible utilizando una variedad de ejercicios que desafíen los músculos abdominales y el core'
-author: Jordi Rivero
+pubDate: 2023-08-11
 ---
-
-# [Calistenia](/calistenia/)
-
-## Ejercicios para entrenar abdomen
 
 Entrenar el abdomen (core) con calistenia es posible utilizando una variedad de ejercicios que desafíen los músculos abdominales y el core. Aquí tienes algunos ejercicios efectivos:
 

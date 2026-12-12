@@ -1,13 +1,8 @@
 ---
-layout: '@/layouts/BaseLayoutMarkdown.astro'
 title: 'Ejercicios para entrenar piernas en calistenia'
 description: 'Entrenar las piernas en calistenia puede ser un desafío, ya que muchos ejercicios se centran en la parte superior del cuerpo.'
-author: 'Jordi Rivero'
+pubDate: 2023-08-11
 ---
-
-# [Calistenia](/calistenia/)
-
-## Ejercicios para entrenar piernas
 
 Entrenar las piernas en calistenia puede ser un desafío, ya que muchos ejercicios se centran en la parte superior del cuerpo. Sin embargo, aquí tienes algunos ejercicios de calistenia que puedes incorporar para trabajar las piernas:
 

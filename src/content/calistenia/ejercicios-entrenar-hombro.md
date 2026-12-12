@@ -1,13 +1,8 @@
 ---
-layout: '@/layouts/BaseLayoutMarkdown.astro'
 title: 'Ejercicios para entrenar hombro en calistenia'
 description: 'Los ejercicios de calistenia pueden ser altamente efectivos para entrenar los hombros.'
-author: 'Jordi Rivero'
+pubDate: 2023-08-11
 ---
-
-# [Calistenia](/calistenia/)
-
-## Ejercicios para entrenar hombro
 
 Los ejercicios de calistenia pueden ser altamente efectivos para entrenar los hombros. Aquí tienes algunos de los mejores ejercicios para trabajar los deltoides (músculos del hombro) utilizando tu propio peso corporal:
 

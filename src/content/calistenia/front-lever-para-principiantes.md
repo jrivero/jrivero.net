@@ -1,9 +1,7 @@
 ---
 title: Front Lever para principiantes
-layout: '@/layouts/BaseLayoutMarkdown.astro'
 description: 'Este es un plan de entrenamiento en calistenia para principiantes que quieren obtener el Front Lever.'
-author: 'Jordi Rivero'
-
+pubDate: 2024-07-25
 ---
 El front lever es un movimiento avanzado de calistenia que requiere fuerza significativa en el core, los hombros y la espalda. Aquí tienes una rutina de entrenamiento para principiantes, diseñada para ayudarte a desarrollar la fuerza necesaria para el front lever. Esta rutina debe realizarse 3-4 veces por semana, permitiendo al menos un día de descanso entre sesiones para recuperación.
 

@@ -8,7 +8,7 @@ const { frontmatter } = Astro.props;
   description={frontmatter.description}
   author={frontmatter.author}
 >
-  <article class="calistenia-article max-w-none">
+  <article class="calistenia-article">
     <slot />
   </article>
 </BaseLayout>

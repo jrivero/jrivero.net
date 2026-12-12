@@ -1,10 +1,16 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import { formatDate, readingTime } from "@/lib/posts";
 
 const entries = (await getCollection("calistenia")).sort((a, b) =>
 	a.data.title.localeCompare(b.data.title, "es"),
 );
+const isMuscle = (id: string) => id.startsWith("ejercicios-entrenar-");
+const groups = [
+	{ title: "Planes de entrenamiento", items: entries.filter((e) => !isMuscle(e.id)) },
+	{ title: "Ejercicios por grupo muscular", items: entries.filter((e) => isMuscle(e.id)) },
+];
 ---
 
 <BaseLayout
@@ -14,11 +20,21 @@ const entries = (await getCollection("calistenia")).sort((a, b) =>
 >
 	<header class="mb-12 max-w-3xl">
 		<p class="text-xs text-[var(--text-tertiary)] tracking-wider uppercase mb-3">Calistenia</p>
-		<h1 class="text-3xl md:text-4xl font-bold tracking-tight">Calistenia</h1>
+		<h1 class="text-3xl md:text-4xl font-bold tracking-tight">Entrenar con tu propio peso</h1>
 		<p class="mt-4 text-[var(--text-secondary)]">
 			Mi ritual para mantenerme en forma con el peso corporal: priorizo la técnica y la progresión gradual.
 		</p>
 	</header>
+
+	<a href="/calistenia/analiza-dominadas/" class="glow-card group mb-12 block max-w-3xl p-6 no-underline">
+		<p class="text-xs font-semibold text-brand tracking-wider uppercase">Herramienta</p>
+		<h2 class="mt-2 text-lg font-semibold tracking-tight text-[var(--text-primary)] group-hover:text-brand transition-colors">
+			Analiza tus dominadas →
+		</h2>
+		<p class="mt-1 text-[var(--text-secondary)]">
+			Sube un vídeo: cuenta tus repeticiones y revisa la técnica de cada una. Todo se procesa en tu navegador.
+		</p>
+	</a>
 
 	{
 		entries.length === 0 && (
@@ -26,24 +42,34 @@ const entries = (await getCollection("calistenia")).sort((a, b) =>
 		)
 	}
 
-	<ul class="max-w-3xl divide-y divide-[var(--divider)]">
+	<div class="max-w-3xl">
 		{
-			entries.map((entry) => (
-				<li>
-					<a href={`/calistenia/${entry.id}/`} class="group block py-5 no-underline">
-						<h2 class="text-lg font-semibold tracking-tight text-[var(--text-primary)] group-hover:text-brand transition-colors">
-							{entry.data.title}
-						</h2>
-						{entry.data.description && (
-							<p class="mt-1 text-[var(--text-secondary)] line-clamp-2">{entry.data.description}</p>
-						)}
-					</a>
-				</li>
+			groups.map((group) => (
+				<section class="mb-12">
+					<h2 class="text-sm font-semibold text-[var(--text-tertiary)] tracking-wider mb-2">{group.title}</h2>
+					<ul class="divide-y divide-[var(--divider)]">
+						{group.items.map((entry) => (
+							<li>
+								<a href={`/calistenia/${entry.id}/`} class="group block py-5 no-underline">
+									<h3 class="text-lg font-semibold tracking-tight text-[var(--text-primary)] group-hover:text-brand transition-colors">
+										{entry.data.title}
+									</h3>
+									{entry.data.description && (
+										<p class="mt-1 text-[var(--text-secondary)] line-clamp-2">{entry.data.description}</p>
+									)}
+									<p class="mt-2 text-sm text-[var(--text-tertiary)]">
+										{formatDate(entry.data.pubDate)} · {readingTime(entry.body)} min
+									</p>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
 			))
 		}
-	</ul>
+	</div>
 
-	<p class="mt-12 max-w-3xl text-sm text-[var(--text-tertiary)]">
+	<p class="max-w-3xl text-sm text-[var(--text-tertiary)]">
 		Es un entrenamiento versátil y adaptable. Evito los desequilibrios musculares con un trabajo global del cuerpo.
 	</p>
 </BaseLayout>

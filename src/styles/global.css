@@ -102,18 +102,6 @@
             font-size: 2.25rem;
         }
 
-        h1 a {
-            color: inherit;
-            text-decoration: underline;
-            text-underline-offset: 4px;
-        }
-
-        h2 a {
-            color: inherit;
-            text-decoration: underline;
-            text-underline-offset: 4px;
-        }
-
         h2 {
             font-size: 1.5rem;
             margin-top: 3rem;
@@ -149,6 +137,10 @@
             margin-bottom: 1.5rem;
             padding-left: 1.75rem;
         }
+
+        /* Tailwind's preflight strips list markers. */
+        ol { list-style: decimal; }
+        ul { list-style: disc; }
 
         li {
             margin-top: 0.625rem;
@@ -237,11 +229,8 @@
             margin-bottom: 2rem;
         }
 
-        :where(.dark &) a {
-            color: var(--color-brand-accent);
-        }
-
-        :where(.dark &) a:hover {
+        /* Lighter link colour on black; .dark & outranks the plain a rule above. */
+        .dark & a {
             color: var(--color-brand-accent);
         }
     }

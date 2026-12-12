@@ -1,17 +1,12 @@
 ---
-layout: '@/layouts/BaseLayoutMarkdown.astro'
 title: 'Ejercicios para entrenar espalda en calistenia'
 description: 'Los ejercicios de calistenia pueden ser muy efectivos para entrenar la espalda y desarrollar músculos como el dorsal ancho y los músculos de la parte superior de la espalda.'
-author: Jordi Rivero
+pubDate: 2023-08-11
 ---
-
-# [Calistenia](/calistenia/)
-
-## Ejercicios para entrenar espalda
 
 Los ejercicios de calistenia pueden ser muy efectivos para entrenar la espalda y desarrollar músculos como el dorsal ancho y los músculos de la parte superior de la espalda. Aquí tienes algunos de los mejores ejercicios:
 
-1. **Dominadas (Pull-Ups):** Uno de los mejores ejercicios para la espalda. Agarra una barra con las palmas mirando hacia afuera y cuelga. Luego, tira del cuerpo hacia arriba hasta que la barbilla esté por encima de la barra. Este ejercicio trabaja principalmente el dorsal ancho.
+1. **Dominadas (Pull-Ups):** Uno de los mejores ejercicios para la espalda. Agarra una barra con las palmas mirando hacia afuera y cuelga. Luego, tira del cuerpo hacia arriba hasta que la barbilla esté por encima de la barra. Este ejercicio trabaja principalmente el dorsal ancho. ¿Quieres revisar tu técnica? Sube un vídeo a nuestro [analizador de dominadas](/calistenia/analiza-dominadas/): cuenta tus repeticiones y te dice si bajas del todo, si llegas con la barbilla a la barra y si te balanceas.
 2. **Dominadas neutras (Neutral Grip Pull-Ups):** Similar a las dominadas, pero con las palmas mirando entre sí. Estas dominadas ponen menos tensión en los hombros y pueden ser más amigables para las articulaciones.
 3. **Flexiones en T (Tuck Front Lever Rows):** Sujétate en una barra horizontal y realiza una posición en Tuck Front Lever (cuerpo horizontal con las piernas dobladas). Luego, tira del cuerpo hacia arriba manteniendo la posición del Tuck Front Lever. Esto trabaja la parte superior de la espalda y los músculos estabilizadores.
 4. **Flexiones de espalda (Back Lever Rows):** Similar a las Tuck Front Lever Rows, pero con una posición de Back Lever (cuerpo horizontal con las piernas extendidas). Este ejercicio es más avanzado y demanda más fuerza en la espalda.
