@@ -147,7 +147,7 @@
             function highlightAnswers(selectedAnswer) {
                 const buttons = optionsEl.getElementsByTagName("button");
                 for (const button of buttons) {
-                    const buttonValue = parseInt(button.textContent);
+                    const buttonValue = parseInt(button.textContent, 10);
                     button.disabled = true;
                     if (buttonValue === currentQuestion.answer) {
                         button.className = "w-1/3 p-4 bg-green-500 text-white text-lg rounded";

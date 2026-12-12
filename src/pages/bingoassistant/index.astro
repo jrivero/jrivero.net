@@ -137,7 +137,7 @@ import "@/styles/global.css";
 </div>
 
 <script is:inline>
-(function() {
+(() => {
 // biome-ignore lint/suspicious/noRedundantUseStrict: is:inline is a classic script, so this directive is not redundant
 'use strict';
 
@@ -329,8 +329,7 @@ function renderBombo() {
     const bombo = document.getElementById('bombo');
     bombo.innerHTML = '';
     const salidosSet = new Set(state.salidos);
-    const inCartones = new Set();
-    state.cartones.forEach(c => c.filas.forEach(f => f.forEach(n => { if (n != null) inCartones.add(n); })));
+    const inCartones = new Set(state.cartones.flatMap(c => c.filas.flat()).filter(n => n != null));
     const showSignal = inCartones.size > 0;
     const { linea: lineaWin, bingo: bingoWin } = computeWinners();
     const lastN = state.salidos[state.salidos.length - 1];

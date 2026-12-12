@@ -751,7 +751,7 @@ import "@/styles/global.css";
                 const price = parseFloat(els.price.value) || 0;
                 const downPayment = parseFloat(els.downPayment.value) || 0;
                 const rate = parseFloat(els.rate.value) || 0;
-                const years = parseInt(els.term.value) || 0;
+                const years = parseInt(els.term.value, 10) || 0;
                 const itpRate = parseFloat(els.location.value) || 10;
 
                 // Validaciones básicas
@@ -869,7 +869,7 @@ import "@/styles/global.css";
                 if (!canvas) return;
 
                 const ctx = canvas.getContext("2d");
-                // @ts-ignore
+                // @ts-expect-error Chart.js comes from a CDN script, without types
                 if (typeof Chart === "undefined") return;
 
                 if (myChart) myChart.destroy();
@@ -878,7 +878,7 @@ import "@/styles/global.css";
                 // Barra 1: Coste Total (Precio + Gastos)
                 // Barra 2: Financiación (Entrada + Hipoteca + Intereses)
 
-                // @ts-ignore
+                // @ts-expect-error Chart.js comes from a CDN script, without types
                 myChart = new Chart(ctx, {
                     type: "doughnut",
                     data: {
@@ -911,8 +911,8 @@ import "@/styles/global.css";
                             },
                             tooltip: {
                                 callbacks: {
-                                    // @ts-ignore
-                                    label: function (context) {
+                                    // @ts-expect-error Chart.js comes from a CDN script, without types
+                                    label: (context) => {
                                         return (
                                             " " +
                                             context.label +
@@ -1052,7 +1052,6 @@ import "@/styles/global.css";
                         }
                     })
                     .catch((err) => {
-                        // biome-ignore lint/suspicious/noConsole: genuine clipboard error reporting
                         console.error("Failed to copy: ", err);
                     });
             }

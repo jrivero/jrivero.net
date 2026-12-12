@@ -22,7 +22,7 @@ Minimum code that solves the problem, nothing speculative.
 ### 3. Surgical changes
 Touch only what you must; clean up only your own mess.
 - Don't "improve" adjacent code, comments, or formatting; don't refactor what isn't broken.
-- Match the existing (deliberately tolerant) Biome style even if you'd do it differently — don't tighten lint rules or reformat unrelated files.
+- Match the existing Biome style even if you'd do it differently — don't add lint rules or reformat unrelated files.
 - Remove imports/variables your change orphaned; leave pre-existing dead code (including `archive/`) alone unless asked, just mention it.
 - The test: every changed line traces directly to the request.
 
@@ -82,7 +82,7 @@ Three glob-loaded collections, all with `.passthrough()` schemas so extra frontm
 ## Conventions
 
 - **Import alias:** `@/*` maps to `src/*` (`tsconfig.json`). Use `@/components/...`, `@/layouts/...`, etc.
-- **Formatting/linting is Biome**, not ESLint/Prettier. Config in `biome.json`: 2-space indent, double quotes, trailing commas. Many recommended rules are relaxed/off — match the existing tolerant style rather than tightening it.
+- **Formatting/linting is Biome**, not ESLint/Prettier. `biome.json` is deliberately minimal: Biome's defaults (recommended rules, double quotes, trailing commas) plus 2-space indent, full `.astro` template support and Tailwind directives in CSS. Fix lint findings in code rather than turning rules off.
 - Site language is Spanish (`lang="es"`).
 - Analytics: privacy-friendly **Umami** (`eu.umami.is`), loaded inline in layouts/pages.
 - `archive/` holds retired pages and mockups — not part of the built site; ignore unless explicitly asked.
