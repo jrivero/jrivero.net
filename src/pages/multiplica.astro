@@ -1,214 +1,392 @@
+---
+import "@/styles/global.css";
+import "@fontsource-variable/jost";
+---
+
 <!doctype html>
 <html lang="es">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Tablas de Multiplicación</title>
-        <link
-            href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
-            rel="stylesheet"
-        />
         <style>
+            body {
+                font-family: "Jost Variable", sans-serif;
+            }
+            button {
+                /* iOS: no double-tap zoom or grey flash on fast taps */
+                touch-action: manipulation;
+                -webkit-tap-highlight-color: transparent;
+            }
             #timer-bar {
-                transition: width 0.1s linear;
+                transition: width 0.05s linear;
+            }
+            .pop {
+                animation: pop 0.25s ease-out;
+            }
+            @keyframes pop {
+                from {
+                    transform: scale(0.9);
+                    opacity: 0;
+                }
+                to {
+                    transform: scale(1);
+                    opacity: 1;
+                }
             }
         </style>
     </head>
-    <body class="flex items-center justify-center min-h-screen bg-blue-200">
-        <div class="w-11/12 max-w-md p-6 bg-white rounded-lg shadow-lg">
-            <h1 class="text-xl font-bold text-center text-gray-500">
-                ¡Practica las Tablas de Multiplicación!
-            </h1>
+    <body
+        class="min-h-dvh bg-gradient-to-br from-indigo-100 via-sky-100 to-emerald-100 flex items-center justify-center p-4"
+    >
+        <main class="w-full max-w-xl md:max-w-2xl">
+            <!-- INICIO -->
+            <section
+                id="start-screen"
+                class="bg-white rounded-3xl shadow-xl p-8 text-center pop"
+            >
+                <div class="text-6xl mb-2">✖️</div>
+                <h1 class="text-3xl font-bold text-indigo-700">
+                    Tablas de multiplicar
+                </h1>
+                <p class="mt-3 text-zinc-500">
+                    Responde todas las multiplicaciones del 2 al 9.
+                    Tienes <strong>5 segundos</strong> por pregunta y <strong>3 vidas</strong>.
+                </p>
+                <button
+                    type="button"
+                    id="start-btn"
+                    class="mt-6 w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xl font-semibold shadow-lg shadow-indigo-200 transition"
+                >
+                    ¡Empezar!
+                </button>
+            </section>
 
-            <div class="mt-4 flex justify-between items-center text-gray-500">
-                 <div>
-                    Correctas: <span id="correctCount">0</span>
-                    <span id="avgTime" class="text-gray-400 font-normal ml-2"></span>
-                 </div>
-                 <div id="livesContainer" class="flex items-center text-red-500 text-xl"></div>
-                 <div>Faltan: <span id="remainingCount">0</span></div>
-            </div>
+            <!-- JUEGO -->
+            <section
+                id="game-screen"
+                class="hidden select-none bg-white rounded-3xl shadow-xl p-6 sm:p-8 min-h-[calc(100dvh-2rem)] sm:min-h-0 [&:not(.hidden)]:flex flex-col"
+            >
+                <div class="flex items-center justify-between text-sm md:text-base text-zinc-500">
+                    <span><strong id="correctCount" class="text-zinc-800">0</strong> / <span id="totalCount">0</span> correctas</span>
+                    <span id="livesContainer" class="text-xl tracking-wider" role="img" aria-label="Vidas"></span>
+                </div>
+                <div class="mt-2 h-2 w-full rounded-full bg-zinc-100 overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
+                </div>
 
-            <div id="question" class="mt-6 text-4xl text-center"></div>
+                <div class="flex-1 flex items-center justify-center sm:block">
+                    <div
+                        id="question"
+                        class="sm:mt-10 text-7xl md:text-8xl font-bold text-center text-zinc-800 tabular-nums"
+                    >
+                    </div>
+                </div>
 
-            <div id="timer-container" class="w-full bg-gray-200 rounded-full h-4 mt-4">
-                <div id="timer-bar" class="bg-blue-500 h-4 rounded-full" style="width: 100%;"></div>
-            </div>
+                <div class="mt-8 h-3 w-full rounded-full bg-zinc-100 overflow-hidden">
+                    <div id="timer-bar" class="h-full bg-indigo-500 rounded-full" style="width: 100%"></div>
+                </div>
 
-            <div id="options" class="mt-4 flex justify-center space-x-4"></div>
-            <div id="message" class="mt-4 text-center text-xl"></div>
-        </div>
-        <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
+                <div id="options" class="mt-6 grid grid-cols-3 gap-3"></div>
+                <div id="message" class="mt-5 h-8 text-center text-xl font-semibold" aria-live="polite"></div>
+            </section>
+
+            <!-- INFORME -->
+            <section id="report-screen" class="hidden bg-white rounded-3xl shadow-xl p-6 sm:p-8 pop">
+                <h2 id="report-title" class="text-3xl font-bold text-center">Resultado</h2>
+                <p id="report-subtitle" class="mt-1 text-center text-zinc-500"></p>
+
+                <div class="mt-6 grid grid-cols-3 gap-3 text-center">
+                    <div class="rounded-2xl bg-indigo-50 p-3">
+                        <div class="text-xs uppercase tracking-wide text-zinc-500">Tiempo total</div>
+                        <div id="stat-total" class="mt-1 text-xl sm:text-2xl font-bold text-zinc-800 tabular-nums"></div>
+                    </div>
+                    <div class="rounded-2xl bg-indigo-50 p-3">
+                        <div class="text-xs uppercase tracking-wide text-zinc-500">Media / respuesta</div>
+                        <div id="stat-avg" class="mt-1 text-xl sm:text-2xl font-bold text-zinc-800 tabular-nums"></div>
+                    </div>
+                    <div class="rounded-2xl bg-indigo-50 p-3">
+                        <div class="text-xs uppercase tracking-wide text-zinc-500">Aciertos</div>
+                        <div id="stat-acc" class="mt-1 text-xl sm:text-2xl font-bold text-zinc-800 tabular-nums"></div>
+                    </div>
+                </div>
+
+                <h3 class="mt-8 font-semibold text-zinc-800">Tiempo de cada respuesta</h3>
+                <div class="mt-1 flex gap-4 text-sm text-zinc-500">
+                    <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm bg-[#0aac23]"></span>✓ Correcta</span>
+                    <span class="flex items-center gap-1"><span class="inline-block w-3 h-3 rounded-sm bg-[#dc3c3d]"></span>✗ Fallo o tiempo agotado</span>
+                </div>
+                <div class="mt-2 overflow-x-auto">
+                    <svg id="answers-chart" class="w-full" role="img" aria-label="Tiempo de respuesta de cada pregunta"></svg>
+                </div>
+                <p id="chart-detail" class="mt-1 h-6 text-sm text-zinc-500">Toca una barra para ver el detalle.</p>
+
+                <h3 class="mt-8 font-semibold text-zinc-800">Tus tablas</h3>
+                <p id="tables-summary" class="mt-1 text-zinc-600"></p>
+                <div id="tables-chart" class="mt-3 space-y-1.5"></div>
+                <p class="mt-3 text-xs text-zinc-400">
+                    Suma del tiempo de las 8 preguntas de cada tabla. Cada fallo o
+                    pregunta sin responder cuenta como 5 s.
+                </p>
+
+                <button
+                    type="button"
+                    id="restart-btn"
+                    class="mt-8 w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xl font-semibold shadow-lg shadow-indigo-200 transition"
+                >
+                    Jugar otra vez
+                </button>
+            </section>
+        </main>
+
+        <script is:inline src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.4.0/dist/confetti.browser.min.js"></script>
         <script>
-            // --- CONFIGURACIÓN DEL JUEGO ---
-            const GAME_CONFIG = {
-                LIVES_INITIAL: 3,
-                TIME_LIMIT_SECONDS: 5,
-                POST_ANSWER_DELAY_MS: 2000,
-                MIN_NUMBER: 2,
-                MAX_NUMBER: 9,
+            declare const confetti: (opts: object) => void;
+
+            const CONFIG = {
+                LIVES: 3,
+                TIME_LIMIT_MS: 5000,
+                POST_ANSWER_DELAY_MS: 1500,
+                MIN: 2,
+                MAX: 9,
             };
+            const GOOD = "#0aac23";
+            const BAD = "#dc3c3d";
 
-            // --- ELEMENTOS DEL DOM ---
-            const correctCountEl = document.getElementById("correctCount");
-            const livesContainerEl = document.getElementById("livesContainer");
-            const remainingCountEl = document.getElementById("remainingCount");
-            const questionEl = document.getElementById("question");
-            const timerBarEl = document.getElementById("timer-bar");
-            const optionsEl = document.getElementById("options");
-            const messageEl = document.getElementById("message");
-            const avgTimeEl = document.getElementById("avgTime");
+            type Question = { a: number; b: number; answer: number };
+            type Attempt = { q: Question; ms: number; ok: boolean };
 
-            // --- ESTADO DEL JUEGO ---
-            const questions = [];
-            let currentQuestion: { question: string; answer: number };
-            let correctAnswers = 0;
-            let lives = GAME_CONFIG.LIVES_INITIAL;
+            const $ = (id: string) => document.getElementById(id) as HTMLElement;
+            const screens = {
+                start: $("start-screen"),
+                game: $("game-screen"),
+                report: $("report-screen"),
+            };
+            const questionEl = $("question");
+            const optionsEl = $("options");
+            const messageEl = $("message");
+            const timerBarEl = $("timer-bar");
+
+            let pending: Question[] = [];
+            let total = 0;
+            let attempts: Attempt[] = [];
+            let current: Question;
+            let lives = 0;
             let timer: ReturnType<typeof setInterval>;
-            let questionStartTime: number;
-            let totalCorrectResponseTime = 0;
-            
-            // --- GENERACIÓN DE PREGUNTAS ---
-            for (let i = GAME_CONFIG.MIN_NUMBER; i <= GAME_CONFIG.MAX_NUMBER; i++) {
-                for (let j = i; j <= GAME_CONFIG.MAX_NUMBER; j++) {
-                    let questionText: string;
-                    if (i !== j && Math.random() > 0.5) {
-                        questionText = `${j} x ${i}`;
-                    } else {
-                        questionText = `${i} x ${j}`;
-                    }
-                    questions.push({ question: questionText, answer: i * j });
+            let questionStart = 0;
+            let gameStart = 0;
+
+            const label = (q: Question) => `${q.a} × ${q.b}`;
+            const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+            function show(name: keyof typeof screens) {
+                for (const [key, el] of Object.entries(screens)) {
+                    el.classList.toggle("hidden", key !== name);
                 }
             }
 
-            // --- FUNCIONES PRINCIPALES ---
+            function buildQuestions(): Question[] {
+                const list: Question[] = [];
+                for (let i = CONFIG.MIN; i <= CONFIG.MAX; i++) {
+                    for (let j = i; j <= CONFIG.MAX; j++) {
+                        const swap = i !== j && Math.random() > 0.5;
+                        list.push({ a: swap ? j : i, b: swap ? i : j, answer: i * j });
+                    }
+                }
+                return list;
+            }
+
+            function start() {
+                pending = buildQuestions();
+                total = pending.length;
+                attempts = [];
+                lives = CONFIG.LIVES;
+                gameStart = Date.now();
+                show("game");
+                updateScoreboard();
+                nextQuestion();
+            }
+
             function updateScoreboard() {
-                correctCountEl.textContent = correctAnswers;
-                remainingCountEl.textContent = questions.length;
-                
-                livesContainerEl.innerHTML = "";
-                for (let i = 0; i < lives; i++) {
-                    livesContainerEl.innerHTML += '<span>❤️</span>';
-                }
-
-                if (correctAnswers > 0) {
-                    const averageTimeInSeconds = (totalCorrectResponseTime / correctAnswers / 1000).toFixed(1);
-                    avgTimeEl.textContent = `(~${averageTimeInSeconds}s)`;
-                }
+                const correct = total - pending.length;
+                $("correctCount").textContent = String(correct);
+                $("totalCount").textContent = String(total);
+                $("progress-bar").style.width = `${(correct / total) * 100}%`;
+                $("livesContainer").textContent =
+                    "❤️".repeat(lives) + "🤍".repeat(CONFIG.LIVES - lives);
             }
 
-            function resetTimer() {
+            function startTimer() {
                 clearInterval(timer);
-                const totalTime = GAME_CONFIG.TIME_LIMIT_SECONDS * 1000;
-                let timePassed = 0;
-                const updateInterval = 50;
-
-                timerBarEl.style.width = '100%';
+                questionStart = Date.now();
+                timerBarEl.style.width = "100%";
+                timerBarEl.classList.replace("bg-amber-500", "bg-indigo-500");
                 timer = setInterval(() => {
-                    timePassed += updateInterval;
-                    const percentRemaining = Math.max(0, 100 - (timePassed / totalTime) * 100);
-                    timerBarEl.style.width = `${percentRemaining}%`;
-                    
-                    if (timePassed >= totalTime) {
-                        clearInterval(timer);
-                        lives--;
-                        messageEl.textContent = "¡Tiempo agotado!";
-                        updateScoreboard();
-                        highlightAnswers(null);
-                        scheduleNextQuestion();
-                    }
-                }, updateInterval);
+                    const left = CONFIG.TIME_LIMIT_MS - (Date.now() - questionStart);
+                    timerBarEl.style.width = `${Math.max(0, left / CONFIG.TIME_LIMIT_MS) * 100}%`;
+                    if (left < 1500) timerBarEl.classList.replace("bg-indigo-500", "bg-amber-500");
+                    if (left <= 0) answer(null);
+                }, 50);
             }
 
-            function generateOptions(correctAnswer) {
-                const options = new Set();
-                options.add(correctAnswer);
+            function generateOptions(correct: number): number[] {
+                const options = new Set([correct]);
                 while (options.size < 3) {
-                    const randomFactor = Math.floor(Math.random() * 5) + 1;
-                    const wrongAnswer = correctAnswer + (Math.random() > 0.5 ? randomFactor : -randomFactor);
-                    if (wrongAnswer > 0 && wrongAnswer !== correctAnswer) {
-                        options.add(wrongAnswer);
-                    }
+                    const delta = Math.floor(Math.random() * 5) + 1;
+                    const wrong = correct + (Math.random() > 0.5 ? delta : -delta);
+                    if (wrong > 0) options.add(wrong);
                 }
-                return Array.from(options).sort((a, b) => a - b);
-            }
-            
-            function displayOptions(options) {
-                optionsEl.innerHTML = "";
-                options.forEach((option) => {
-                    const button = document.createElement("button");
-                    button.textContent = option;
-                    button.className = "w-1/3 p-4 bg-blue-500 text-white text-lg rounded hover:bg-blue-600";
-                    button.onclick = () => selectAnswer(option);
-                    optionsEl.appendChild(button);
-                });
+                return [...options].sort((x, y) => x - y);
             }
 
-            function highlightAnswers(selectedAnswer) {
-                const buttons = optionsEl.getElementsByTagName("button");
-                for (const button of buttons) {
-                    const buttonValue = parseInt(button.textContent, 10);
-                    button.disabled = true;
-                    if (buttonValue === currentQuestion.answer) {
-                        button.className = "w-1/3 p-4 bg-green-500 text-white text-lg rounded";
-                    } else if (buttonValue === selectedAnswer) {
-                        button.className = "w-1/3 p-4 bg-red-500 text-white text-lg rounded";
-                    }
-                }
-            }
+            function nextQuestion() {
+                if (pending.length === 0 || lives <= 0) return showReport();
 
-            function scheduleNextQuestion() {
-                setTimeout(getNextQuestion, GAME_CONFIG.POST_ANSWER_DELAY_MS);
-            }
-
-            function getNextQuestion() {
-                if (questions.length === 0 || lives <= 0) {
-                    questionEl.innerHTML = lives > 0 ? "¡Felicidades!" : "¡Game Over!";
-                    optionsEl.innerHTML = "";
-                    messageEl.innerHTML = "";
-                    clearInterval(timer);
-                    timerBarEl.style.width = '0%';
-                    return;
-                }
-
-                const randomIndex = Math.floor(Math.random() * questions.length);
-                currentQuestion = questions[randomIndex];
-                questionEl.textContent = currentQuestion.question;
+                current = pending[Math.floor(Math.random() * pending.length)];
+                questionEl.textContent = label(current);
+                questionEl.classList.remove("pop");
+                void questionEl.offsetWidth; // restart the animation
+                questionEl.classList.add("pop");
                 messageEl.textContent = "";
-                
-                const options = generateOptions(currentQuestion.answer);
-                displayOptions(options);
-                resetTimer();
-                questionStartTime = Date.now();
+                optionsEl.innerHTML = "";
+                for (const value of generateOptions(current.answer)) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.textContent = String(value);
+                    btn.dataset.value = String(value);
+                    btn.className =
+                        "py-6 sm:py-5 md:py-8 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-3xl md:text-4xl font-bold tabular-nums shadow-md transition";
+                    btn.onclick = () => answer(value);
+                    optionsEl.appendChild(btn);
+                }
+                startTimer();
             }
 
-            function showConfetti() {
-                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-            }
-
-            function selectAnswer(selectedAnswer) {
+            // selected === null means the time ran out.
+            function answer(selected: number | null) {
                 clearInterval(timer);
-                const responseTime = Date.now() - questionStartTime;
-                highlightAnswers(selectedAnswer);
+                const ok = selected === current.answer;
+                const ms = selected === null ? CONFIG.TIME_LIMIT_MS : Date.now() - questionStart;
+                attempts.push({ q: current, ms, ok });
 
-                if (selectedAnswer === currentQuestion.answer) {
-                    correctAnswers++;
-                    totalCorrectResponseTime += responseTime;
-                    messageEl.textContent = "¡Correcto!";
-                    showConfetti();
-                    questions.splice(questions.indexOf(currentQuestion), 1);
+                for (const btn of optionsEl.querySelectorAll("button")) {
+                    btn.disabled = true;
+                    const value = Number(btn.dataset.value);
+                    if (value === current.answer) btn.className = btn.className.replace(/bg-indigo-\d+/g, "bg-emerald-500");
+                    else if (value === selected) btn.className = btn.className.replace(/bg-indigo-\d+/g, "bg-rose-500");
+                    else btn.classList.add("opacity-40");
+                }
+
+                if (ok) {
+                    pending.splice(pending.indexOf(current), 1);
+                    messageEl.textContent = "¡Correcto! 🎉";
+                    messageEl.classList.remove("text-rose-600");
+                    messageEl.classList.add("text-emerald-600");
+                    confetti({ particleCount: 60, spread: 70, origin: { y: 0.7 } });
                 } else {
                     lives--;
-                    messageEl.textContent = "Incorrecto...";
+                    messageEl.textContent =
+                        selected === null ? "¡Tiempo agotado! ⏰" : `Era ${current.answer}`;
+                    messageEl.classList.remove("text-emerald-600");
+                    messageEl.classList.add("text-rose-600");
                 }
-                
                 updateScoreboard();
-                scheduleNextQuestion();
+                setTimeout(nextQuestion, CONFIG.POST_ANSWER_DELAY_MS);
             }
 
-            // --- INICIAR JUEGO ---
-            updateScoreboard();
-            getNextQuestion();
+            function showReport() {
+                clearInterval(timer);
+                const won = lives > 0;
+                const correct = attempts.filter((t) => t.ok).length;
+                const thinking = attempts.reduce((sum, t) => sum + t.ms, 0);
+
+                $("report-title").textContent = won ? "¡Prueba superada! 🏆" : "¡Game over! 💔";
+                $("report-title").className = `text-3xl font-bold text-center ${won ? "text-emerald-600" : "text-rose-600"}`;
+                $("report-subtitle").textContent = won
+                    ? `Has completado las ${total} multiplicaciones.`
+                    : `Has acertado ${correct} de ${total}. ¡Inténtalo otra vez!`;
+                $("stat-total").textContent = secs(Date.now() - gameStart);
+                $("stat-avg").textContent = secs(thinking / Math.max(1, attempts.length));
+                $("stat-acc").textContent = `${Math.round((correct / Math.max(1, attempts.length)) * 100)}%`;
+
+                renderAnswersChart();
+                renderTables();
+                show("report");
+                if (won) confetti({ particleCount: 200, spread: 100, origin: { y: 0.5 } });
+            }
+
+            function renderAnswersChart() {
+                const svg = $("answers-chart");
+                const step = 16;
+                const left = 28;
+                const top = 10;
+                const plotH = 150;
+                const width = left + attempts.length * step + 8;
+                const height = top + plotH + 44;
+                const y = (ms: number) => top + plotH - (ms / CONFIG.TIME_LIMIT_MS) * plotH;
+                svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+                svg.style.minWidth = `${width}px`;
+
+                let out = "";
+                for (let s = 0; s <= CONFIG.TIME_LIMIT_MS / 1000; s++) {
+                    out += `<line x1="${left}" x2="${width}" y1="${y(s * 1000)}" y2="${y(s * 1000)}" stroke="${s === 0 ? "#c2c2c2" : "#e7e7e7"}" />`;
+                    out += `<text x="${left - 6}" y="${y(s * 1000) + 3}" text-anchor="end" font-size="9" fill="#71717a">${s}s</text>`;
+                }
+                attempts.forEach((t, i) => {
+                    const x = left + i * step + 3;
+                    const h = Math.max(2, top + plotH - y(t.ms));
+                    const color = t.ok ? GOOD : BAD;
+                    const detail = `${label(t.q)} = ${t.q.answer} · ${secs(t.ms)} · ${t.ok ? "✓ correcta" : "✗ fallo"}`;
+                    out += `<g data-detail="${detail}"><title>${detail}</title>`;
+                    out += `<rect x="${x - 3}" y="${top}" width="${step}" height="${plotH}" fill="transparent" />`;
+                    out += `<rect x="${x}" y="${top + plotH - h}" width="${step - 6}" height="${h}" rx="2" fill="${color}" />`;
+                    if (!t.ok) out += `<text x="${x + (step - 6) / 2}" y="${top + plotH - h - 3}" text-anchor="middle" font-size="9" fill="${BAD}">✗</text>`;
+                    out += `<text transform="translate(${x + 7} ${top + plotH + 8}) rotate(-60)" text-anchor="end" font-size="8" fill="#52525b">${t.q.a}×${t.q.b}</text></g>`;
+                });
+                svg.innerHTML = out;
+                $("chart-detail").textContent = "Toca una barra para ver el detalle.";
+            }
+
+            function renderTables() {
+                // Each question belongs to both of its tables (3×7 counts for the 3 and the 7).
+                const score = new Map<number, number>();
+                for (let n = CONFIG.MIN; n <= CONFIG.MAX; n++) score.set(n, 0);
+                const add = (q: Question, ms: number) => {
+                    for (const n of new Set([q.a, q.b])) score.set(n, (score.get(n) ?? 0) + ms);
+                };
+                for (const t of attempts) add(t.q, t.ok ? t.ms : CONFIG.TIME_LIMIT_MS);
+                for (const q of pending) add(q, CONFIG.TIME_LIMIT_MS);
+
+                const ranked = [...score.entries()].sort((x, y) => x[1] - y[1]);
+                const max = ranked[ranked.length - 1][1];
+                const best = ranked.slice(0, 2).map(([n]) => n);
+                const worst = ranked.slice(-2).map(([n]) => n);
+
+                $("tables-summary").innerHTML =
+                    `Eres más rápido con la tabla del <strong>${best.join("</strong> y la del <strong>")}</strong>. ` +
+                    `Te conviene repasar la del <strong>${worst.join("</strong> y la del <strong>")}</strong>.`;
+
+                $("tables-chart").innerHTML = ranked
+                    .map(([n, ms]) => {
+                        const tag = best.includes(n) ? "⭐" : worst.includes(n) ? "📚" : "";
+                        return `<div class="flex items-center gap-2 text-sm">
+                            <span class="w-14 shrink-0 text-zinc-600">Tabla ${n}</span>
+                            <div class="flex-1 h-5 rounded-r bg-zinc-100">
+                                <div class="h-full rounded-r bg-indigo-500" style="width:${(ms / max) * 100}%"></div>
+                            </div>
+                            <span class="w-16 shrink-0 text-right tabular-nums text-zinc-700">${secs(ms)} ${tag}</span>
+                        </div>`;
+                    })
+                    .join("");
+            }
+
+            // Touch screens have no hover tooltip, so a tap shows the bar's detail below the chart.
+            $("answers-chart").onclick = (e) => {
+                const bar = (e.target as Element).closest("g[data-detail]");
+                if (bar) $("chart-detail").textContent = bar.getAttribute("data-detail");
+            };
+            $("start-btn").onclick = start;
+            $("restart-btn").onclick = start;
         </script>
     </body>
 </html>
